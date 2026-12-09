@@ -228,6 +228,56 @@ const NEWC=[["us-saodiego", "São Diego", "EUA", "us", "Califórnia", 32.7157, -
 NEWC.forEach(a=>CITIES.push({id:a[0],name:a[1],country:a[2],group:a[3],region:a[4],lat:a[5],lng:a[6],baseNet:a[7],priceIdx:a[8],costOfLiving:a[9],tier:a[10],lg:a[3]==='ca'?(a[4]==='Quebeque'?'Francês (inglês em multinacionais)':'Inglês (francês em Quebeque)'):a[3]==='us'?'Inglês':undefined}));
 const REG={"intl-berlim": "Berlim", "intl-hamburgo": "Hamburgo", "intl-colonia": "Renânia do Norte-Vestefália", "intl-estugarda": "Baden-Württemberg", "intl-dusseldorf": "Renânia do Norte-Vestefália", "intl-viena": "Viena", "intl-genebra": "Cantão de Genebra", "intl-basileia": "Basileia-Cidade", "intl-roterdao": "Holanda do Sul", "intl-utreque": "Utreque", "intl-eindhoven": "Brabante do Norte", "intl-antuerpia": "Flandres", "intl-cork": "Munster", "intl-manchester": "Grande Manchester", "intl-edimburgo": "Escócia", "intl-lyon": "Auvérnia-Ródano-Alpes", "intl-marselha": "Provença-Alpes-Costa Azul", "intl-toulouse": "Occitânia", "intl-roma": "Lácio", "intl-turim": "Piemonte", "intl-bolonha": "Emília-Romanha", "intl-copenhaga": "Região da Capital", "intl-estocolmo": "Condado de Estocolmo", "intl-gotemburgo": "Västra Götaland", "intl-oslo": "Oslo", "intl-helsinquia": "Uusimaa", "intl-varsovia": "Mazóvia", "intl-cracovia": "Pequena Polónia", "intl-breslavia": "Baixa Silésia", "intl-praga": "Praga", "intl-brno": "Morávia do Sul", "intl-budapeste": "Budapeste", "intl-bucareste": "Bucareste", "intl-atenas": "Ática", "intl-zagreb": "Zagreb", "intl-vilnius": "Condado de Vílnius", "intl-talin": "Harju", "intl-riga": "Riga", "intl-bratislava": "Bratislava", "intl-liubliana": "Eslovénia Central", "intl-sofia": "Sófia-Capital", "intl-valeta": "Malta"};
 CITIES.forEach(c=>{if(!c.region&&REG[c.id])c.region=REG[c.id]});
+// ===================== COST_REF: rentT1 (€/mês, T1, 2026) e goodsIdx (bens/serviços SEM renda, PT = 85) =====================
+const COST_REF={
+  "pt-lisboa":[1350,88],"pt-porto":[980,85],"pt-aveiro":[820,82],"pt-braga":[800,82],"pt-coimbra":[750,81],"pt-guimaraes":[700,81],
+  "pt-viseu":[650,80],"pt-setubal":[850,83],"pt-faro":[920,84],"pt-funchal":[920,84],"pt-ponta-delgada":[600,81],"pt-leiria":[720,80],
+  "pt-evora":[700,80],"pt-gaia":[850,83],"pt-matosinhos":[920,85],"pt-oeiras":[1150,88],"pt-cascais":[1350,90],"pt-sintra":[880,83],
+  "pt-almada":[920,84],"pt-amadora":[900,84],"pt-santarem":[640,79],"pt-viana":[650,80],"pt-vila-real":[540,78],"pt-braganca":[500,77],
+  "pt-guarda":[510,77],"pt-castelo-branco":[540,78],"pt-portalegre":[500,77],"pt-beja":[540,78],"pt-portimao":[880,84],"pt-albufeira":[950,85],
+  "pt-loule":[950,85],"pt-lagos":[900,84],"pt-tavira":[780,82],"pt-torres-vedras":[760,81],"pt-caldas":[640,79],"pt-figueira":[680,80],
+  "pt-covilha":[520,77],"pt-barcelos":[620,79],"pt-famalicao":[700,81],"pt-santo-tirso":[700,80],"pt-oliveira-azemeis":[640,79],"pt-feira":[720,81],
+  "pt-sjm":[680,80],"pt-ilhavo":[740,81],"pt-angra":[560,79],"es-madrid":[1350,92],"es-barcelona":[1400,93],"es-valencia":[950,84],
+  "es-sevilha":[880,83],"es-saragoca":[820,83],"es-malaga":[1050,85],"es-bilbau":[1050,89],"es-murcia":[720,81],"es-palma":[1200,91],
+  "es-las-palmas":[860,83],"es-alicante":[850,83],"es-cordova":[700,80],"es-valladolid":[760,82],"es-vigo":[820,83],"es-gijon":[760,82],
+  "es-vitoria":[920,86],"es-corunha":[840,84],"es-granada":[740,81],"es-elche":[720,81],"es-oviedo":[780,82],"es-tenerife":[820,82],
+  "es-pamplona":[900,86],"es-santander":[840,84],"es-san-sebastian":[1250,92],"es-burgos":[720,82],"es-albacete":[640,79],"es-salamanca":[700,80],
+  "es-logrono":[760,83],"es-badajoz":[620,78],"es-huelva":[680,80],"es-lerida":[700,82],"es-tarragona":[850,84],"es-leon":[640,79],
+  "es-cadis":[800,82],"es-jaen":[600,78],"es-ourense":[640,79],"es-lugo":[620,79],"es-girona":[920,85],"es-santiago":[740,82],
+  "es-caceres":[620,78],"es-toledo":[780,82],"es-guadalajara":[800,83],"es-pontevedra":[700,81],"es-marbella":[1100,90],"es-almeria":[700,80],
+  "es-castellon":[720,81],"es-cartagena":[680,80],"es-jerez":[700,80],"es-alcobendas":[1180,90],"es-pozuelo":[1300,92],"es-getafe":[1020,86],
+  "es-leganes":[1040,86],"es-sabadell":[1060,87],"es-terrassa":[1020,86],"es-merida":[600,77],"intl-bruxelas":[1150,105],"intl-frankfurt":[1350,108],
+  "intl-paris":[1550,112],"intl-londres":[2250,118],"intl-luxemburgo":[1950,115],"intl-amesterdao":[1850,114],"intl-zurique":[2350,148],"intl-dublin":[2050,116],
+  "intl-milao":[1350,100],"intl-munique":[1550,110],"us-nyc":[3100,135],"us-dc":[2350,124],"us-sf":[2950,136],"us-boston":[2450,126],
+  "us-chicago":[1800,115],"us-seattle":[2250,126],"us-la":[2350,125],"us-austin":[1500,112],"us-dallas":[1300,108],"us-miami":[2050,120],
+  "us-atlanta":[1420,108],"us-houston":[1160,106],"us-filadelfia":[1380,110],"us-denver":[1550,112],"us-charlotte":[1300,106],"intl-berlim":[1150,100],
+  "intl-hamburgo":[1250,104],"intl-colonia":[1150,102],"intl-estugarda":[1250,104],"intl-dusseldorf":[1150,102],"intl-viena":[1050,102],"intl-genebra":[2250,145],
+  "intl-basileia":[1750,140],"intl-roterdao":[1450,110],"intl-utreque":[1550,112],"intl-eindhoven":[1350,108],"intl-antuerpia":[900,102],"intl-cork":[1400,112],
+  "intl-manchester":[1100,112],"intl-edimburgo":[1200,114],"intl-lyon":[950,106],"intl-marselha":[850,102],"intl-toulouse":[850,102],"intl-roma":[1150,98],
+  "intl-turim":[700,94],"intl-bolonha":[900,98],"intl-copenhaga":[1600,122],"intl-estocolmo":[1350,112],"intl-gotemburgo":[1050,108],"intl-oslo":[1650,126],
+  "intl-helsinquia":[1150,108],"intl-varsovia":[780,80],"intl-cracovia":[650,78],"intl-breslavia":[620,77],"intl-praga":[1000,84],"intl-brno":[700,80],
+  "intl-budapeste":[650,76],"intl-bucareste":[600,70],"intl-atenas":[560,82],"intl-zagreb":[650,78],"intl-vilnius":[600,76],"intl-talin":[650,82],
+  "intl-riga":[520,78],"intl-bratislava":[720,80],"intl-liubliana":[760,86],"intl-sofia":[520,66],"intl-valeta":[1000,90],"us-saodiego":[2200,122],
+  "us-sanjose":[2550,130],"us-portland":[1460,112],"us-phoenix":[1300,106],"us-saltlake":[1250,108],"us-minneapolis":[1200,108],"us-nashville":[1500,108],
+  "us-raleigh":[1300,106],"us-tampa":[1590,108],"us-orlando":[1460,106],"us-sanantonio":[1030,100],"us-lasvegas":[1250,106],"us-pittsburgh":[1120,100],
+  "us-columbus":[1080,100],"us-detroit":[950,98],"us-baltimore":[1340,108],"us-indianapolis":[990,98],"us-kansascity":[990,98],"ca-toronto":[1750,110],
+  "ca-vancouver":[1850,112],"ca-montreal":[1050,98],"ca-ottawa":[1350,104],"ca-calgary":[1300,102],"ca-edmonton":[1100,100],"ca-quebec":[900,96],
+  "ca-winnipeg":[950,98],"ca-halifax":[1250,102],"ca-victoria":[1500,108],"ca-waterloo":[1350,104],"ca-hamilton":[1350,104],"ca-london":[1200,100],
+  "ca-saskatoon":[950,98],"intl-leipzig":[800,92],"intl-dresden":[780,92],"intl-nuremberga":[1000,100],"intl-hanover":[900,98],"intl-bremen":[800,96],
+  "intl-bona":[1000,100],"intl-friburgo":[1050,100],"intl-karlsruhe":[1000,100],"intl-mannheim":[950,98],"intl-aquisgrao":[850,96],"intl-bordeus":[950,104],
+  "intl-lille":[850,100],"intl-nantes":[850,101],"intl-estrasburgo":[800,102],"intl-nice":[1000,108],"intl-montpellier":[800,102],"intl-rennes":[800,100],
+  "intl-grenoble":[750,100],"intl-florenca":[950,100],"intl-napoles":[650,92],"intl-veneza":[900,102],"intl-genova":[700,95],"intl-verona":[750,98],
+  "intl-padua":[750,98],"intl-bari":[550,90],"intl-palermo":[480,88],"intl-bristol":[1200,112],"intl-birmingham":[950,108],"intl-leeds":[900,106],
+  "intl-glasgow":[850,106],"intl-liverpool":[800,104],"intl-newcastle":[750,104],"intl-cambridge":[1350,116],"intl-oxford":[1350,117],"intl-belfast":[750,104],
+  "intl-cardiff":[850,106],"intl-haia":[1550,114],"intl-groninga":[1050,104],"intl-maastricht":[1150,106],"intl-gante":[900,102],"intl-lovaina":[900,102],
+  "intl-liege":[650,98],"intl-berna":[1700,138],"intl-lausana":[1850,142],"intl-lugano":[1500,135],"intl-graz":[700,98],"intl-salzburgo":[850,102],
+  "intl-innsbruck":[850,102],"intl-linz":[700,98],"intl-galway":[1250,110],"intl-limerick":[1150,108],"intl-aarhus":[1150,116],"intl-odense":[950,110],
+  "intl-malmo":[1050,108],"intl-uppsala":[950,106],"intl-bergen":[1250,120],"intl-trondheim":[1100,118],"intl-tampere":[850,102],"intl-turku":[750,100],
+  "intl-reiquiavique":[1550,124],"intl-gdansk":[650,78],"intl-poznan":[570,77],"intl-lodz":[500,74],"intl-ostrava":[500,76],"intl-debrecen":[420,70],
+  "intl-clujnapoca":[580,70],"intl-timisoara":[480,66],"intl-salonica":[440,78],"intl-split":[650,80],"intl-kaunas":[450,72],"intl-tartu":[480,76],
+  "intl-kosice":[400,74],"intl-maribor":[500,80],"intl-plovdiv":[380,62],"intl-nicosia":[750,84],"intl-limassol":[950,88]
+};
+CITIES.forEach(c=>{const r=COST_REF[c.id];if(r){c.rentT1=r[0];c.goodsIdx=r[1]}else{c.rentT1=Math.round(c.costOfLiving*.75);c.goodsIdx=Math.round(c.priceIdx*.85);console.warn('COST_REF em falta:',c.id)}});
 const FLAGS={'Portugal':'🇵🇹','Espanha':'🇪🇸','Alemanha':'🇩🇪','Bélgica':'🇧🇪','EUA':'🇺🇸','França':'🇫🇷','Irlanda':'🇮🇪','Itália':'🇮🇹','Luxemburgo':'🇱🇺','Países Baixos':'🇳🇱','Reino Unido':'🇬🇧','Suíça':'🇨🇭','Áustria':'🇦🇹','Dinamarca':'🇩🇰','Suécia':'🇸🇪','Noruega':'🇳🇴','Finlândia':'🇫🇮','Polónia':'🇵🇱','Chéquia':'🇨🇿','Hungria':'🇭🇺','Roménia':'🇷🇴','Grécia':'🇬🇷','Croácia':'🇭🇷','Lituânia':'🇱🇹','Estónia':'🇪🇪','Letónia':'🇱🇻','Eslováquia':'🇸🇰','Eslovénia':'🇸🇮','Bulgária':'🇧🇬','Malta':'🇲🇹','Canadá':'🇨🇦','Islândia':'🇮🇸','Chipre':'🇨🇾'};
 const S=s=>s.split(',');
 // Famílias de profissões: [título, salário bruto anual de referência (nível Pleno, PT, €), especialidades]
@@ -278,10 +328,27 @@ const taxKey=c=>c.group==='pt'?'pt':c.group==='es'?'es':c.group==='us'?'us':c.gr
 const STATE={'us-nyc':.09,'us-sf':.085,'us-la':.085,'us-dc':.085,'us-boston':.05,'us-chicago':.05,'us-filadelfia':.05,'us-denver':.05,'us-atlanta':.05,'us-charlotte':.05,'us-austin':0,'us-dallas':0,'us-houston':0,'us-miami':0,'us-seattle':0,'us-saodiego':0.085,'us-sanjose':0.085,'us-portland':0.08,'us-phoenix':0.045,'us-saltlake':0.045,'us-minneapolis':0.08,'us-nashville':0,'us-raleigh':0.045,'us-tampa':0,'us-orlando':0,'us-sanantonio':0,'us-lasvegas':0,'us-pittsburgh':0.05,'us-columbus':0.04,'us-detroit':0.04,'us-baltimore':0.075,'us-indianapolis':0.04,'us-kansascity':0.05};
 function netOf(g,c,jovem){const T=TAX[taxKey(c)];const ss=g*T.ss;let ti=Math.max(0,g-ss-T.ded);if(c.group==='pt'&&jovem)ti-=jovem*Math.min(ti,JOVEM_CAP);let irs=0,prev=0;for(const[l,r]of T.b){if(ti>prev)irs+=(Math.min(ti,l)-prev)*r;prev=l}if(c.group==='us')irs+=ti*(STATE[c.id]??.05);if(c.group==='ca')irs+=ti*(PROV_CA[c.id]??.10);return{ss,irs,net:g-ss-irs}}
 // ===================== CUSTO DE VIDA / PPC =====================
-const SHARE={r:.46,f:.20,u:.08,t:.07,h:.04,l:.09,o:.06},SHARE_US={r:.40,f:.15,u:.07,t:.09,h:.17,l:.07,o:.05};
 const CAT={r:'🏠 Renda (T1/T2)',f:'🛒 Alimentação',u:'💡 Água, luz, net',t:'🚌 Transportes',h:'🩺 Saúde/seguro',l:'🎭 Lazer e restauração',o:'📦 Outros bens'};
-function costs(c,couple){const sh=c.group==='us'?SHARE_US:SHARE,o={};let tot=0;for(const k in sh){o[k]=Math.round(c.costOfLiving*sh[k]*(k==='r'?(couple?1.3:1):(couple?1.75:1)));tot+=o[k]}return{o,tot}}
-const BASKET=[['☕ Café',1.0],['🍽️ Refeição do dia',12],['🥛 1 L leite',1.0],['🚌 Passe mensal',45],['🏋️ Ginásio',38],['🎬 Cinema',9.5],['⛽ 1 L gasolina',1.75]];
+// Custo de vida = renda T1 real da cidade + bens/serviços (base PT=85) escalados por gFactor = goodsIdx/85
+const gFactor=c=>c.goodsIdx/85;
+function costs(c,couple){const g=gFactor(c),o={};
+ o.r=Math.round(c.rentT1*(couple?1.35:1));
+ o.f=Math.round(260*g*(couple?1.80:1));
+ o.u=Math.round(135*g*(couple?1.25:1));
+ o.t=Math.round(65*g*(couple?1.75:1));
+ o.h=Math.round((c.group==='us'?340:45)*g*(couple?1.85:1));
+ o.l=Math.round(140*g*(couple?1.75:1));
+ o.o=Math.round(90*g*(couple?1.65:1));
+ return{o,tot:o.r+o.f+o.u+o.t+o.h+o.l+o.o}}
+// PPC: índice combinado renda + bens (base 100). priceIdx e costOfLiving passam a ser derivados do novo modelo
+CITIES.forEach(c=>{const rentIdx=c.rentT1/12.5;c.combIdx=.45*rentIdx+.55*c.goodsIdx;c.priceIdx=Math.round(c.combIdx);c.costOfLiving=costs(c,false).tot});
+// Gasolina (€/L) por país/região
+const FUEL={'Portugal':1.85,'Espanha':1.50,'EUA':.88,'Canadá':1.12,'Alemanha':1.85,'França':1.90,'Reino Unido':1.95,'Irlanda':1.85,'Países Baixos':2.15,'Bélgica':1.80,'Luxemburgo':1.60,'Suíça':1.85,'Áustria':1.65,'Itália':1.85,'Dinamarca':2.00,'Suécia':1.75,'Noruega':1.95,'Finlândia':2.00,'Islândia':2.25,'Polónia':1.45,'Chéquia':1.55,'Hungria':1.55,'Roménia':1.55,'Bulgária':1.45,'Grécia':1.75,'Croácia':1.55,'Lituânia':1.55,'Estónia':1.65,'Letónia':1.60,'Eslováquia':1.60,'Eslovénia':1.55,'Malta':1.45,'Chipre':1.50};
+// Passe mensal: 40 × gFactor, com ajuste nas grandes metrópoles (tarifa real do passe urbano/nacional)
+const PASS={'intl-londres':190,'us-nyc':115,'us-sf':85,'us-boston':80,'us-dc':80,'us-chicago':75,'us-seattle':85,'us-la':65,'intl-paris':88,'intl-amesterdao':105,'intl-zurique':85,'intl-genebra':75,'intl-copenhaga':60,'intl-oslo':75,'intl-estocolmo':80,'intl-dublin':115,'intl-viena':50,'es-madrid':55,'es-barcelona':40,'ca-toronto':105,'ca-vancouver':85,'ca-montreal':55,'pt-lisboa':40,'pt-porto':40};
+// [nome, preço (€) em função da cidade c]
+const BASKET=[['☕ Café',c=>1.10*gFactor(c)],['🍽️ Refeição do dia',c=>12.50*gFactor(c)],['🥛 1 L leite',c=>.98*(.5+.5*gFactor(c))],['🚌 Passe mensal',c=>PASS[c.id]??40*gFactor(c)],['🏋️ Ginásio',c=>39*gFactor(c)],['🎬 Cinema',c=>8.50*gFactor(c)],['⛽ 1 L gasolina',c=>FUEL[c.country]??1.70]];
+const bp=(it,c)=>it[1](c);
 // ===================== ESTADO =====================
 const st={m14:false,cur:'EUR',per:'month',cmp:[],profile:'me',metric:'net',jovem:.5,group:'all',q:'',sort:'net',dir:'desc',sel:null,pin:null,
  me:PROFS.find(p=>p.n==='Analista Concorrência · Júnior'),pa:PROFS.find(p=>p.n==='Analista Atuarial · Júnior')};
@@ -302,7 +369,7 @@ const EXPC={'Tecnologia':.95,'Finanças e Análise':.95,'Gestão e Consultoria':
 function person(p,c){const f=Math.pow(c.baseNet/1200,EXPC[p.c]||.88),g=Math.round(p.b*f/100)*100,t=netOf(g,c,st.jovem);return{p,gross:g,tax:t.irs,ss:t.ss,net:t.net/12}}
 function calc(c){const ps=[];if(st.profile!=='partner')ps.push(person(st.me,c));if(st.profile!=='me')ps.push(person(st.pa,c));
  const couple=st.profile==='couple',gross=ps.reduce((a,x)=>a+x.gross,0),net=ps.reduce((a,x)=>a+x.net,0),k=costs(c,couple);
- return{c,ps,gross,net,k,ppc:net/(c.priceIdx/100),sav:net-k.tot,pct:net>0?Math.round((net-k.tot)/net*100):0}}
+ return{c,ps,gross,net,k,ppc:net/(c.combIdx/100),sav:net-k.tot,pct:net>0?Math.round((net-k.tot)/net*100):0}}
 const mval=r=>st.metric==='gross'?r.gross/12:st.metric==='ppc'?r.ppc:st.metric==='savings'?r.sav:r.net;
 const COLS=['#ef4444','#f59e0b','#eab308','#84cc16','#10b981'];
 let TH=[];
@@ -326,8 +393,12 @@ async function cityImg(c){if(c.id in IMG)return IMG[c.id];if(IMGC[c.id])return I
  for(const[h,ti]of[['en',en],['pt',pt]]){try{u=await wikiImg(h,ti)}catch(e){}if(u)break}
  if(!u){try{u=await commonsImg(en.replace(/_/g,' '))}catch(e){}}
  IMG[c.id]=u;if(u){IMGC[c.id]=u;saveImg()}return u}
-function paintImg(c){cityImg(c).then(u=>{document.querySelectorAll('[data-img="'+c.id+'"]').forEach(el=>{if(u)el.style.backgroundImage='url("'+u+'")'})})}
-const imgBox=(c,h)=>`<div data-img="${c.id}" style="height:${h}px;background:linear-gradient(135deg,#6366f1,#0ea5e9);background-size:cover;background-position:center" class="relative flex items-end"><div class="absolute inset-0" style="background:linear-gradient(to top,rgba(15,23,42,.8),rgba(15,23,42,.08) 65%)"></div><span class="relative p-3 text-white font-extrabold text-sm tracking-tight" style="text-shadow:0 1px 4px #0008">${FLAGS[c.country]||'🌍'} ${c.name}</span></div>`;
+function paintImg(c){cityImg(c).then(u=>{if(!u)return;const im=new Image();im.onload=()=>document.querySelectorAll('[data-img="'+c.id+'"]').forEach(el=>{el.style.backgroundImage='url("'+u+'")';el.style.backgroundSize='cover';el.style.backgroundPosition='center'});im.src=u})}
+// Fundo de reserva: recorte do mapa OpenStreetMap centrado na cidade (fica visível se a foto não carregar)
+const tileCss=(c,z=12)=>{const n=2**z,px=(c.lng+180)/360*n*256,la=c.lat*Math.PI/180,py=(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n*256,tx=Math.floor(px/256),ty=Math.floor(py/256),U=[],P=[];
+ for(let dy=-1;dy<=1;dy++)for(let dx=-2;dx<=2;dx++){const x=(((tx+dx)%n)+n)%n,y=ty+dy;if(y<0||y>=n)continue;U.push('url(https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png)');P.push('calc(50% + '+Math.round(128+(tx+dx)*256-px)+'px) calc(50% + '+Math.round(128+y*256-py)+'px)')}
+ return 'background-image:'+U.join(',')+',linear-gradient(135deg,#6366f1,#0ea5e9);background-size:'+U.map(()=>'256px 256px').join(',')+',cover;background-position:'+P.join(',')+',center;background-repeat:no-repeat'};
+const imgBox=(c,h)=>`<div data-img="${c.id}" style="height:${h}px;${tileCss(c)}" class="relative flex items-end"><div class="absolute inset-0" style="background:linear-gradient(to top,rgba(15,23,42,.8),rgba(15,23,42,.08) 65%)"></div><span class="relative p-3 text-white font-extrabold text-sm tracking-tight" style="text-shadow:0 1px 4px #0008">${FLAGS[c.country]||'🌍'} ${c.name}</span></div>`;
 // ===================== POPUP =====================
 function popupHtml(c){const r=calc(c),P='/'+UN[st.per],row=(a,b,cl)=>`<div class="flex justify-between"><span>${a}</span><b class="${cl||''}">${b}</b></div>`;
  return imgBox(c,100)+`<div class="p-3 text-[11px] space-y-1 text-slate-700"><div class="text-slate-500">${c.region?c.region+' • ':''}${c.country}</div>`+(r.ps.length>1?r.ps.map((x,i)=>row(i?'💞 bruto':'💼 bruto',inc(x.gross/12,c))).join(''):'')+row('Bruto'+P,inc(r.gross/12,c))+row('Líquido'+P,inc(r.net,c),'text-indigo-700')+row('PPC'+P,money(r.ppc,c),'text-emerald-700')+row('Custo de vida'+P,money(r.k.tot,c))+row('Poupança'+P,money(r.sav,c)+' ('+r.pct+'%)',r.sav<0?'text-red-600':'text-amber-700')+`<div class="text-[10px] text-slate-400 pt-1">${r.ps.map(x=>x.p.n).join(' + ')}</div></div>`}
@@ -378,14 +449,14 @@ function detail(id){const c=CITIES.find(x=>x.id===id),r=calc(c),el=document.getE
  const iber=CITIES.filter(x=>x.group==='pt'||x.group==='es').map(calc),avg=iber.reduce((a,x)=>a+mval(x),0)/iber.length,d=Math.round((mval(r)-avg)/Math.abs(avg)*100),tr=TIER[c.tier];
  const people=r.ps.map((x,i)=>`<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><div class="font-semibold text-xs">${r.ps.length>1&&i?'💞':'💼'} ${x.p.n}</div><div class="grid grid-cols-3 gap-1 mt-1.5 text-center text-[10px] text-slate-500"><div>Bruto${P}<b class="block text-slate-900 text-xs">${inc(x.gross/12,c)}</b></div><div>IRS+SS${P}<b class="block text-slate-900 text-xs">${inc((x.tax+x.ss)/12,c)}</b></div><div>Líquido${P}<b class="block text-indigo-700 text-xs">${inc(x.net,c)}</b></div></div></div>`).join('');
  const mx=Math.max(...Object.values(r.k.o)),bars=Object.keys(CAT).map(k=>`<div class="flex items-center gap-2"><span class="w-32 shrink-0">${CAT[k]}</span><div class="flex-1 h-2.5 bg-slate-200/80 rounded-full overflow-hidden"><div class="h-2.5 bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full" style="width:${r.k.o[k]/mx*100}%"></div></div><b class="w-20 text-right">${money(r.k.o[k],c)}</b></div>`).join('');
- const bk=BASKET.map(([n,p])=>`<div class="flex justify-between"><span>${n}</span><b>${money(p*c.priceIdx/100,c,1)}</b></div>`).join('');
+ const bk=BASKET.map(it=>`<div class="flex justify-between"><span>${it[0]}</span><b>${money(bp(it,c),c,1)}</b></div>`).join('');
  const EMPC=['Finanças e Análise','Gestão e Consultoria'];
  const emp=(st.profile!=='partner'&&c.e&&EMPC.includes(st.me.c)?`<div><b>💼 Eu:</b> ${c.e}</div>`:'')+(st.profile!=='me'&&c.he&&EMPC.includes(st.pa.c)?`<div class="mt-1"><b>💞 Parceiro/a:</b> ${c.he}</div>`:'');
  const full=st.cmp.length>=3&&!st.cmp.includes(id),inC=st.cmp.includes(id);
  el.innerHTML=`<div class="relative shrink-0">${imgBox(c,130)}<button id="x" class="absolute top-2 right-2 bg-white/90 rounded-full w-7 h-7 text-sm">✕</button></div><div class="p-4 overflow-y-auto space-y-3 text-xs flex-1"><div class="text-slate-500">${c.region?c.region+' • ':''}${c.country}</div><span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold border ${tr[1]}">${tr[0]}</span>
  ${c.group==='us'?'<div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-[11px] text-sky-900"><b>🇺🇸 Nota EUA:</b> valores convertidos de €; o custo de vida inclui seguro de saúde. '+(STATE[c.id]?'Imposto estadual estimado: ~'+(STATE[c.id]*100).toFixed(1).replace('.0','')+'%. ':'Sem imposto estadual sobre o rendimento. ')+'Requer visto de trabalho (H-1B, L-1 ou J-1).</div>':''}${c.group==='ca'?'<div class="p-2.5 rounded-xl bg-red-50 border border-red-200 text-[11px] text-red-900"><b>🇨🇦 Nota Canadá:</b> valores convertidos de €; impostos = CPP/EI (~7%) + escalões federais + imposto provincial estimado (~'+((PROV_CA[c.id]??.1)*100).toFixed(0)+'%). Requer autorização de trabalho (Express Entry, Global Talent Stream ou similar).</div>':''}${people}${st.per==='month'?'<div class="text-[10px] text-slate-400">Base mensal: '+(st.m14&&pays(c)===14?'14 pagamentos':'12 meses anualizados')+' (bruto e líquido)</div>':''}
  <div class="grid grid-cols-2 gap-2"><div class="p-3 rounded-2xl shadow-sm bg-indigo-50 border border-indigo-100"><div class="text-[11px] text-indigo-700">Líquido total${P}</div><div class="text-lg font-extrabold tracking-tight text-slate-900">${inc(r.net,c)}</div><div class="text-[10px] text-indigo-700/80">Bruto ${inc(r.gross/12,c)}</div></div>
- <div class="p-3 rounded-2xl shadow-sm bg-emerald-50 border border-emerald-100"><div class="text-[11px] text-emerald-700">PPC${P}</div><div class="text-lg font-extrabold tracking-tight text-slate-900">${money(r.ppc,c)}</div><div class="text-[10px] text-emerald-700/80">Índice preços ${c.priceIdx} (UE=100)</div></div>
+ <div class="p-3 rounded-2xl shadow-sm bg-emerald-50 border border-emerald-100"><div class="text-[11px] text-emerald-700">PPC${P}</div><div class="text-lg font-extrabold tracking-tight text-slate-900">${money(r.ppc,c)}</div><div class="text-[10px] text-emerald-700/80">Índice preços ${c.priceIdx} · renda T1 ${money(c.rentT1,c,1)}</div></div>
  <div class="p-3 rounded-2xl shadow-sm bg-slate-50 border border-slate-200"><div class="text-[11px] text-slate-500">Custo de vida est.${P}</div><div class="text-base font-bold">${money(r.k.tot,c)}</div></div>
  <div class="p-3 rounded-2xl shadow-sm bg-amber-50 border border-amber-200"><div class="text-[11px] text-amber-800">Poupança est.${P}</div><div class="text-base font-bold ${r.sav<0?'text-red-600':''}">${money(r.sav,c)}</div><div class="text-[10px]">${r.pct}% do líquido</div></div></div>
  <div><div class="font-bold uppercase text-[11px] text-slate-700 mb-1">Custos (${st.profile==='couple'?'casal, T2':'T1'})${P}</div><div class="space-y-1">${bars}</div></div>
@@ -509,9 +580,9 @@ function cpSim(anim){const D=cpD,Y=cp.years,R=cp.ret,el=document.getElementById(
  const svg=document.getElementById('cpSvg'),ln=document.getElementById('cpScL'),rd=document.getElementById('cpScR'),rst=()=>{ln.classList.add('hidden');rd.textContent='Passa o dedo ou o rato no gráfico.'};
  svg.onpointermove=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=Math.max(0,Math.min(Y,Math.round((x-pl)/(W-pl-pr)*Y)));ln.setAttribute('x1',X(y));ln.setAttribute('x2',X(y));ln.classList.remove('hidden');rd.innerHTML=`<b class="text-slate-200">${y===0?'Hoje':'Ano '+y}:</b> `+D.map((d,i)=>`<span style="color:${d.col}">${d.c.name} ${cpk(ser[i][y])}</span>`).join(' · ')};svg.onpointerleave=rst}
 
-function cpFun(){const D=cpD,[nm,p]=BASKET[cp.item],q=D.map(d=>d.r.net/(p*d.c.priceIdx/100)),mx=Math.max(...q,1e-9),o=q.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);
+function cpFun(){const D=cpD,[nm]=BASKET[cp.item],q=D.map(d=>d.r.net/bp(BASKET[cp.item],d.c)),mx=Math.max(...q,1e-9),o=q.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);
  document.getElementById('cpFunChips').innerHTML=BASKET.map(([n],i)=>`<button data-cp-i="${i}" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition ${i===cp.item?'bg-indigo-500 text-white':'bg-white/10 text-slate-300 hover:bg-white/20'}">${n}</button>`).join('');
- document.getElementById('cpFunOut').innerHTML=`<div class="text-sm">O teu líquido mensal paga <b>${fmt(o[0][0])}×</b> ${nm} em ${cpNm(D[o[0][1]])}${D.length>1?` e só <b>${fmt(o[o.length-1][0])}×</b> em ${cpNm(D[o[o.length-1][1]])}`:''}.</div>`+D.map((d,i)=>`<div><div class="flex justify-between text-xs"><b style="color:${d.col}">${cpNm(d)}</b><span class="text-slate-400">${nf(p*d.c.priceIdx/100*RATES[CPU()])+' '+SYMB[CPU()]} cada</span></div><div class="relative h-7 rounded-xl bg-white/5 overflow-hidden mt-1"><div class="cp-bar h-full rounded-xl" data-w="${q[i]/mx*100}" style="width:0;background:linear-gradient(90deg,${d.col}aa,${d.col})"></div><span class="absolute inset-y-0 left-2.5 flex items-center text-xs font-extrabold" style="text-shadow:0 1px 3px #0008">${fmt(q[i])}×</span></div></div>`).join('')}
+ document.getElementById('cpFunOut').innerHTML=`<div class="text-sm">O teu líquido mensal paga <b>${fmt(o[0][0])}×</b> ${nm} em ${cpNm(D[o[0][1]])}${D.length>1?` e só <b>${fmt(o[o.length-1][0])}×</b> em ${cpNm(D[o[o.length-1][1]])}`:''}.</div>`+D.map((d,i)=>`<div><div class="flex justify-between text-xs"><b style="color:${d.col}">${cpNm(d)}</b><span class="text-slate-400">${nf(bp(BASKET[cp.item],d.c)*RATES[CPU()])+' '+SYMB[CPU()]} cada</span></div><div class="relative h-7 rounded-xl bg-white/5 overflow-hidden mt-1"><div class="cp-bar h-full rounded-xl" data-w="${q[i]/mx*100}" style="width:0;background:linear-gradient(90deg,${d.col}aa,${d.col})"></div><span class="absolute inset-y-0 left-2.5 flex items-center text-xs font-extrabold" style="text-shadow:0 1px 3px #0008">${fmt(q[i])}×</span></div></div>`).join('')}
 
 function openCmp(forcePick){const P=document.getElementById('cmpPage');cp.pick=forcePick===true||st.cmp.length<2;cp.mapPick=false;pickBanner();P.classList.remove('hidden');renderCmpPage();P.scrollTop=0;if(!(history.state&&history.state.cmp)){try{history.pushState({cmp:1},'')}catch(e){}}}
 function closeCmp(pop){document.getElementById('cmpPage').classList.add('hidden');if(!pop&&history.state&&history.state.cmp){try{history.back()}catch(e){}}}
