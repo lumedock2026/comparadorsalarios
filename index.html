@@ -50,7 +50,7 @@ header>#profiles,header>#hr{display:none!important}
 #hdrBody .hd-lab{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#64748b;margin-top:.5rem}
 #hdrBody .hd-lab:first-child{margin-top:0}
 #hdrBody #hr{display:contents}
-#hdrBody #profiles{order:2}#hdrBody #metrics{order:4}#hdrBody #jovem{order:6}#hdrBody #cmpHdr{order:8}#hdrBody #cfgBtn{order:9}
+#hdrBody #profiles{order:2}#hdrBody #metrics{order:4}#hdrBody #ageBox{order:6;display:flex;width:100%;padding:2px}#hdrBody #ageIn{width:3.2rem;flex:none;font-size:13px}#hdrBody #ageBox .ab{flex:1;padding:.45rem .2rem!important;font-size:12px!important}#hdrBody #jovem{order:8}#hdrBody #cmpHdr{order:10}#hdrBody #cfgBtn{order:11}
 #hdrBody #profiles{display:flex;padding:2px!important;width:100%}
 #hdrBody #profiles button{flex:1;padding:.45rem .2rem!important;font-size:12px!important;white-space:nowrap}
 #hdrBody #metrics{display:flex;padding:2px!important;width:100%}
@@ -84,18 +84,21 @@ header>#profiles,header>#hr{display:none!important}
    <button data-m="net" class="mb px-2 py-1 text-[11px] font-semibold rounded-lg">Líquido</button>
    <button data-m="ppc" class="mb px-2 py-1 text-[11px] font-semibold rounded-lg">PPC</button>
    <button data-m="savings" class="mb px-2 py-1 text-[11px] font-semibold rounded-lg">Poupança</button></div>
+  <div id="ageBox" class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200" title="Idade (aplica-se a ti e ao parceiro/a). Jovem 18–25 · Adulto 26–64 · Idoso 65+. Ajusta impostos e passes de transporte.">
+   <input id="ageIn" type="number" inputmode="numeric" min="18" max="85" value="24" aria-label="Idade" class="w-12 text-center text-[11px] font-bold rounded-lg border border-slate-200 bg-white py-1">
+   <button data-ag="jovem" title="18–25 anos" class="ab px-2 py-1 text-[11px] font-semibold rounded-lg">Jovem</button><button data-ag="adulto" title="26–64 anos" class="ab px-2 py-1 text-[11px] font-semibold rounded-lg">Adulto</button><button data-ag="idoso" title="65 ou mais anos" class="ab px-2 py-1 text-[11px] font-semibold rounded-lg">Idoso</button></div>
   <select id="jovem" title="IRS Jovem 2026 (apenas cidades portuguesas; isenção até 29 000 €/ano)" class="bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold rounded-xl px-2 py-1.5 cursor-pointer"><option value="0">Sem IRS Jovem</option><option value="100">IRS Jovem: 1.º ano (100%)</option><option value="75">IRS Jovem: 2.º–4.º ano (75%)</option><option value="50" selected>IRS Jovem: 5.º–7.º ano (50%)</option><option value="25">IRS Jovem: 8.º–10.º ano (25%)</option></select><button id="cmpHdr" title="Comparador de cidades" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-fuchsia-500 text-white text-xs font-bold shadow">⚔️<span class="hidden min-[420px]:inline"> Comparador</span></button><button id="cfgBtn" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-base" title="Definições (moeda e período)">⚙️</button></div>
  <button id="menuBtn" type="button" aria-label="Abrir menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
 </header>
 <div id="hdrBack"></div>
-<aside id="hdrDrawer" aria-label="Menu"><div class="hd-top"><span>Menu</span><button id="hdrX" type="button" aria-label="Fechar menu">✕</button></div><div id="hdrBody"><div class="hd-lab" style="order:1">Perfil</div><div class="hd-lab" style="order:3">Valor a mostrar</div><div class="hd-lab" style="order:5">IRS Jovem</div><div class="hd-lab" style="order:7">Ferramentas</div></div></aside>
+<aside id="hdrDrawer" aria-label="Menu"><div class="hd-top"><span>Menu</span><button id="hdrX" type="button" aria-label="Fechar menu">✕</button></div><div id="hdrBody"><div class="hd-lab" style="order:1">Perfil</div><div class="hd-lab" style="order:3">Valor a mostrar</div><div class="hd-lab" style="order:5">Idade</div><div class="hd-lab" id="lblJovem" style="order:7">IRS Jovem</div><div class="hd-lab" style="order:9">Ferramentas</div></div></aside>
 
 <div id="cfg" class="hidden fixed top-14 right-3 z-50 w-72 bg-white/90 backdrop-blur-md border border-white/60 rounded-2xl shadow-xl p-4 text-xs space-y-3">
  <div class="font-bold text-sm pr-6">⚙️ Definições</div><button id="cfgX" aria-label="Fechar" class="absolute top-2 right-3 text-slate-400 hover:text-slate-700 text-base">✕</button>
  <label class="block font-semibold">Moeda<select id="curSel" class="w-full mt-1 border border-slate-200 rounded-lg px-2 py-1.5"><option value="EUR">€ Euro</option><option value="USD">$ Dólar</option><option value="GBP">£ Libra</option><option value="CAD">C$ Dólar canadiano</option><option value="LOCAL">📍 Moeda local da cidade</option></select></label>
  <label class="block font-semibold">Período<select id="perSel" class="w-full mt-1 border border-slate-200 rounded-lg px-2 py-1.5"><option value="hour">Hora</option><option value="day">Dia</option><option value="week">Semana</option><option value="month" selected>Mês</option><option value="year">Ano</option></select></label>
  <label class="flex items-start gap-2 font-semibold"><input id="m14" type="checkbox" class="mt-0.5"><span>Mostrar mensal em 14 meses (PT/ES)<span class="block font-normal text-[10px] text-slate-400">Por defeito: 12 meses anualizados, para comparar cidades de forma justa. Só altera o bruto e o líquido mensais de Portugal e Espanha.</span></span></label>
- <div><div class="font-semibold mb-1">Câmbios (1 € =)</div><div id="rates" class="grid grid-cols-2 gap-1"></div><div id="fxs" class="text-[10px] mt-1.5"></div><button id="fxBtn" class="mt-1 px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold">↻ Atualizar agora</button></div>
+ <div><div class="font-semibold mb-1">Câmbios (1 € =)</div><div id="rates" class="grid grid-cols-2 gap-1"></div><div id="fxs" class="text-[10px] mt-1.5"></div><button id="fxBtn" class="mt-1 px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold disabled:opacity-60 disabled:cursor-wait">↻ Atualizar agora</button></div>
  <p class="text-[10px] text-slate-400">Hora = 2080 h/ano; dia = 260 dias úteis. A escala de cores usa sempre euros.</p></div>
 <div class="flex-1 flex relative overflow-hidden">
  <aside id="side" style="transition:margin-left .3s" class="w-80 sm:w-96 bg-white border-r border-slate-200 flex flex-col shrink-0 z-20">
@@ -112,7 +115,14 @@ header>#profiles,header>#hr{display:none!important}
   <div id="pickBanner" class="hidden absolute left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-4 py-2 rounded-full bg-indigo-600 text-white text-xs font-bold shadow-xl whitespace-nowrap" style="bottom:4.6rem"></div>
   <button id="legBtn" type="button" class="lg:hidden absolute z-10 left-2 top-[2.75rem] px-2.5 py-1 rounded-xl bg-white/90 backdrop-blur-md shadow-md border border-white/60 text-[11px] font-semibold text-slate-700">🎨 Escala</button>
   <div id="legend" class="mhide absolute bottom-6 left-3 z-10 bg-white/90 backdrop-blur-md shadow-xl border border-white/60 rounded-2xl p-3 text-[11px] max-w-[250px]"></div>
-  <div id="det" class="hidden absolute top-3 right-3 bottom-3 w-[calc(100%-1.5rem)] sm:w-96 bg-white/90 backdrop-blur-md rounded-2xl shadow-xl border border-white/60 z-20 flex flex-col overflow-hidden"></div><div id="cmp" class="hidden absolute bottom-3 left-3 lg:left-[260px] right-3 z-20 bg-slate-900/95 text-white rounded-2xl p-3"></div></main></div>
+  <div id="det" class="hidden absolute top-3 right-3 bottom-3 w-[calc(100%-1.5rem)] sm:w-96 bg-white/90 backdrop-blur-md rounded-2xl shadow-xl border border-white/60 z-20 flex flex-col overflow-hidden"></div><div id="cmp" class="hidden absolute bottom-3 left-3 lg:left-[260px] right-3 z-20 bg-slate-900/95 text-white rounded-2xl p-3"></div><button id="aiFab" type="button" aria-expanded="false" aria-controls="aiWin" class="absolute bottom-6 right-3 z-30 px-3 py-2 rounded-full bg-gradient-to-r from-indigo-600 to-fuchsia-500 text-white text-xs font-bold shadow-xl">✨ Perguntar aos dados</button>
+<section id="aiWin" role="dialog" aria-label="Perguntar aos dados" class="hidden absolute right-3 z-40 w-80 sm:w-96 flex flex-col bg-white/95 backdrop-blur-md shadow-2xl border border-slate-200 rounded-2xl overflow-hidden" style="bottom:4.5rem;max-height:calc(100% - 5.5rem)">
+ <div class="flex items-center justify-between px-3 py-2 border-b border-slate-200"><div class="font-bold text-xs text-slate-800">✨ Perguntar aos dados</div><div class="flex items-center gap-1"><button id="aiClear" type="button" class="px-2 py-1 rounded-lg text-[10px] font-semibold text-slate-500 hover:bg-slate-100">Limpar</button><button id="aiX" type="button" aria-label="Fechar" class="w-7 h-7 rounded-lg text-slate-500 hover:bg-slate-100">✕</button></div></div>
+ <div id="aiQuick" class="grid grid-cols-2 gap-1.5 px-3 pt-2"><button type="button" data-ai-q="Maior renda T1" class="px-2 py-1.5 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-700 text-[11px] font-semibold text-left">Maior renda T1</button><button type="button" data-ai-q="Onde poupo mais na Europa?" class="px-2 py-1.5 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-700 text-[11px] font-semibold text-left">Onde poupo mais na Europa?</button><button type="button" data-ai-q="Menor custo de vida em Portugal" class="px-2 py-1.5 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-700 text-[11px] font-semibold text-left">Menor custo de vida em Portugal</button><button type="button" data-ai-q="Lisboa vs Zurique" class="px-2 py-1.5 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-700 text-[11px] font-semibold text-left">Lisboa vs Zurique</button></div>
+ <div id="aiMsgs" aria-live="polite" class="flex-1 min-h-[7rem] overflow-y-auto px-3 py-2 space-y-2 text-[12px] text-slate-800"></div>
+ <div class="flex items-center gap-1.5 p-2 border-t border-slate-200"><input id="aiIn" type="text" autocomplete="off" enterkeyhint="send" placeholder="Pergunta algo… ex.: quanto sobra em Madrid?" class="flex-1 min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[16px] sm:text-xs"><button id="aiSend" type="button" aria-label="Enviar" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold disabled:opacity-40">Enviar</button></div>
+</section>
+</main></div>
 <div id="cmpPage" class="hidden fixed inset-0 overflow-y-auto" style="z-index:60"></div>
 <script>
 // ===================== DADOS =====================
@@ -326,29 +336,51 @@ const JOVEM_CAP=29000;
 const PROV_CA={"ca-toronto": 0.1, "ca-vancouver": 0.1, "ca-montreal": 0.14, "ca-ottawa": 0.1, "ca-calgary": 0.08, "ca-edmonton": 0.08, "ca-quebec": 0.14, "ca-winnipeg": 0.12, "ca-halifax": 0.12, "ca-victoria": 0.1, "ca-waterloo": 0.1, "ca-hamilton": 0.1, "ca-london": 0.1, "ca-saskatoon": 0.11};
 const taxKey=c=>c.group==='pt'?'pt':c.group==='es'?'es':c.group==='us'?'us':c.group==='ca'?'ca':c.country==='Suíça'?'ch':c.country==='Reino Unido'?'uk':['Dinamarca','Suécia','Noruega','Finlândia','Islândia'].includes(c.country)?'nord':['Polónia','Chéquia','Hungria','Roménia','Bulgária','Croácia','Lituânia','Letónia','Estónia','Eslováquia'].includes(c.country)?'east':'gen';
 const STATE={'us-nyc':.09,'us-sf':.085,'us-la':.085,'us-dc':.085,'us-boston':.05,'us-chicago':.05,'us-filadelfia':.05,'us-denver':.05,'us-atlanta':.05,'us-charlotte':.05,'us-austin':0,'us-dallas':0,'us-houston':0,'us-miami':0,'us-seattle':0,'us-saodiego':0.085,'us-sanjose':0.085,'us-portland':0.08,'us-phoenix':0.045,'us-saltlake':0.045,'us-minneapolis':0.08,'us-nashville':0,'us-raleigh':0.045,'us-tampa':0,'us-orlando':0,'us-sanantonio':0,'us-lasvegas':0,'us-pittsburgh':0.05,'us-columbus':0.04,'us-detroit':0.04,'us-baltimore':0.075,'us-indianapolis':0.04,'us-kansascity':0.05};
-function netOf(g,c,jovem){const T=TAX[taxKey(c)];const ss=g*T.ss;let ti=Math.max(0,g-ss-T.ded);if(c.group==='pt'&&jovem)ti-=jovem*Math.min(ti,JOVEM_CAP);let irs=0,prev=0;for(const[l,r]of T.b){if(ti>prev)irs+=(Math.min(ti,l)-prev)*r;prev=l}if(c.group==='us')irs+=ti*(STATE[c.id]??.05);if(c.group==='ca')irs+=ti*(PROV_CA[c.id]??.10);return{ss,irs,net:g-ss-irs}}
+// Alívio fiscal para jovens fora de Portugal (2026): PL <26 (isento até 85 528 PLN), HU <25 (isento até ~693 740 HUF/mês),
+// HR ≤25 (100% do imposto) e 26–30 (50%), GR ≤25 (0% até 20 000 €) e 26–30 (9% até 20 000 €)
+function taxOn(T,x){let t=0,prev=0;for(const[l,r]of T.b){if(x>prev)t+=(Math.min(x,l)-prev)*r;prev=l}return t}
+function youthRelief(c,age,T,ti){if(age==null)return 0;const k=c.country;
+ if(k==='Polónia'&&age<=25)return taxOn(T,Math.min(ti,20100));
+ if(k==='Hungria'&&age<=24)return taxOn(T,Math.min(ti,21300));
+ if(k==='Croácia'&&age<=30)return(age<=25?1:.5)*taxOn(T,Math.min(ti,60000));
+ if(k==='Grécia'&&age<=30){const b=Math.min(ti,20000),t=taxOn(T,b);return age<=25?t:Math.max(0,t-.09*b)}
+ return 0}
+function netOf(g,c,jovem,age){const T=TAX[taxKey(c)];const ss=g*T.ss;let ti=Math.max(0,g-ss-T.ded);if(c.group==='pt'&&jovem)ti-=jovem*Math.min(ti,JOVEM_CAP);let irs=0,prev=0;for(const[l,r]of T.b){if(ti>prev)irs+=(Math.min(ti,l)-prev)*r;prev=l}irs=Math.max(0,irs-youthRelief(c,age,T,ti));if(c.group==='us')irs+=ti*(STATE[c.id]??.05);if(c.group==='ca')irs+=ti*(PROV_CA[c.id]??.10);return{ss,irs,net:g-ss-irs}}
 // ===================== CUSTO DE VIDA / PPC =====================
 const CAT={r:'🏠 Renda (T1/T2)',f:'🛒 Alimentação',u:'💡 Água, luz, net',t:'🚌 Transportes',h:'🩺 Saúde/seguro',l:'🎭 Lazer e restauração',o:'📦 Outros bens'};
 // Custo de vida = renda T1 real da cidade + bens/serviços (base PT=85) escalados por gFactor = goodsIdx/85
+// ===================== IDADE (jovem 18–25 · adulto 26–64 · idoso 65+) =====================
+const AG={age:24};
+const ageGrp=a=>a<=25?'jovem':a>=65?'idoso':'adulto';
+const jv=()=>ageGrp(AG.age)==='jovem'?st.jovem:0; // IRS Jovem (PT) só existe no escalão jovem
 const gFactor=c=>c.goodsIdx/85;
+// Passe mensal com desconto por idade. Fatores sobre o passe adulto (y = jovem ≤25, s = idoso 65+); valores fixos em €/mês onde são conhecidos.
+// Confirmados 2026: ES (Abono Único 30 €/60 €, Madrid jovem 10 € e 65+ grátis), AT (KlimaTicket Jugend/Senior 1 050 € vs 1 400 €), PT (Navegante +65 20 €, Lisboa grátis p/ residentes, Andante 3.ª idade −25%).
+// Estimativas: EUA (regra federal de meia tarifa 65+) e Canadá.
+const PASSAGE_CTRY={'Portugal':{s:.5},'Espanha':{y:.5,s:.5},'Áustria':{y:.75,s:.75},'EUA':{s:.5},'Canadá':{s:.8}};
+const PASSAGE_CITY={'pt-lisboa':{s:0},'pt-porto':{s:.75},'pt-gaia':{s:.75},'pt-matosinhos':{s:.75},'es-madrid':{s:0}};
+const PASSAGE_ABS={'es-madrid':{y:10},'es-barcelona':{y:13}};
+function passFull(c){return PASS[c.id]??40*gFactor(c)}
+function passFactor(c){const g=ageGrp(AG.age);if(g==='adulto')return 1;const k=g==='jovem'?'y':'s',a=PASSAGE_ABS[c.id]?.[k];
+ if(a!=null)return Math.min(1,a/passFull(c));return PASSAGE_CITY[c.id]?.[k]??PASSAGE_CTRY[c.country]?.[k]??1}
 function costs(c,couple){const g=gFactor(c),o={};
  o.r=Math.round(c.rentT1*(couple?1.35:1));
  o.f=Math.round(260*g*(couple?1.80:1));
  o.u=Math.round(135*g*(couple?1.25:1));
- o.t=Math.round(65*g*(couple?1.75:1));
+ o.t=Math.round(65*g*(couple?1.75:1)*(1-.62*(1-passFactor(c))));
  o.h=Math.round((c.group==='us'?340:45)*g*(couple?1.85:1));
  o.l=Math.round(140*g*(couple?1.75:1));
  o.o=Math.round(90*g*(couple?1.65:1));
  return{o,tot:o.r+o.f+o.u+o.t+o.h+o.l+o.o}}
 // PPC: índice combinado renda + bens (base 100). priceIdx e costOfLiving passam a ser derivados do novo modelo
-CITIES.forEach(c=>{const rentIdx=c.rentT1/12.5;c.combIdx=.45*rentIdx+.55*c.goodsIdx;c.priceIdx=Math.round(c.combIdx);c.costOfLiving=costs(c,false).tot});
 // Gasolina (€/L) por país/região
 const FUEL={'Portugal':1.85,'Espanha':1.50,'EUA':.88,'Canadá':1.12,'Alemanha':1.85,'França':1.90,'Reino Unido':1.95,'Irlanda':1.85,'Países Baixos':2.15,'Bélgica':1.80,'Luxemburgo':1.60,'Suíça':1.85,'Áustria':1.65,'Itália':1.85,'Dinamarca':2.00,'Suécia':1.75,'Noruega':1.95,'Finlândia':2.00,'Islândia':2.25,'Polónia':1.45,'Chéquia':1.55,'Hungria':1.55,'Roménia':1.55,'Bulgária':1.45,'Grécia':1.75,'Croácia':1.55,'Lituânia':1.55,'Estónia':1.65,'Letónia':1.60,'Eslováquia':1.60,'Eslovénia':1.55,'Malta':1.45,'Chipre':1.50};
 // Passe mensal: 40 × gFactor, com ajuste nas grandes metrópoles (tarifa real do passe urbano/nacional)
 const PASS={'intl-londres':190,'us-nyc':115,'us-sf':85,'us-boston':80,'us-dc':80,'us-chicago':75,'us-seattle':85,'us-la':65,'intl-paris':88,'intl-amesterdao':105,'intl-zurique':85,'intl-genebra':75,'intl-copenhaga':60,'intl-oslo':75,'intl-estocolmo':80,'intl-dublin':115,'intl-viena':50,'es-madrid':55,'es-barcelona':40,'ca-toronto':105,'ca-vancouver':85,'ca-montreal':55,'pt-lisboa':40,'pt-porto':40};
 // [nome, preço (€) em função da cidade c]
-const BASKET=[['☕ Café',c=>1.10*gFactor(c)],['🍽️ Refeição do dia',c=>12.50*gFactor(c)],['🥛 1 L leite',c=>.98*(.5+.5*gFactor(c))],['🚌 Passe mensal',c=>PASS[c.id]??40*gFactor(c)],['🏋️ Ginásio',c=>39*gFactor(c)],['🎬 Cinema',c=>8.50*gFactor(c)],['⛽ 1 L gasolina',c=>FUEL[c.country]??1.70]];
+const BASKET=[['☕ Café',c=>1.10*gFactor(c)],['🍽️ Refeição do dia',c=>12.50*gFactor(c)],['🥛 1 L leite',c=>.98*(.5+.5*gFactor(c))],['🚌 Passe mensal',c=>passFull(c)*passFactor(c)],['🏋️ Ginásio',c=>39*gFactor(c)],['🎬 Cinema',c=>8.50*gFactor(c)],['⛽ 1 L gasolina',c=>FUEL[c.country]??1.70]];
 const bp=(it,c)=>it[1](c);
+CITIES.forEach(c=>{const rentIdx=c.rentT1/12.5;c.combIdx=.45*rentIdx+.55*c.goodsIdx;c.priceIdx=Math.round(c.combIdx);c.costOfLiving=costs(c,false).tot});
 // ===================== ESTADO =====================
 const st={m14:false,cur:'EUR',per:'month',cmp:[],profile:'me',metric:'net',jovem:.5,group:'all',q:'',sort:'net',dir:'desc',sel:null,pin:null,
  me:PROFS.find(p=>p.n==='Analista Concorrência · Júnior'),pa:PROFS.find(p=>p.n==='Analista Atuarial · Júnior')};
@@ -366,7 +398,12 @@ const m14f=c=>st.m14&&st.per==='month'&&pays(c)===14?12/14:1;
 const inc=(v,c)=>money(v*m14f(c),c);
 const mm=r=>(st.metric==='gross'||st.metric==='net')?inc(mval(r),r.c):money(mval(r),r.c);
 const EXPC={'Tecnologia':.95,'Finanças e Análise':.95,'Gestão e Consultoria':.92,'Engenharia':.88,'Ciência e Investigação':.85,'Criativo e Comunicação':.85,'Direito e Justiça':.85,'Técnicos':.82,'Indústria e Transportes':.8,'Ofícios e Serviços':.8,'Saúde':.78,'Educação':.75,'Marketing e Produto':.92,'Comercial e Vendas':.9,'Recursos Humanos e Administrativo':.85,'Aviação, Marítimo e Segurança Pública':.9,'Hotelaria, Turismo e Restauração':.8,'Construção, Arquitetura e Imobiliário':.85,'Desporto, Cultura e Artes':.78};
-function person(p,c){const f=Math.pow(c.baseNet/1200,EXPC[p.c]||.88),g=Math.round(p.b*f/100)*100,t=netOf(g,c,st.jovem);return{p,gross:g,tax:t.irs,ss:t.ss,net:t.net/12}}
+function person(p,c){const f=Math.pow(c.baseNet/1200,EXPC[p.c]||.88),g=Math.round(p.b*f/100)*100,t=netOf(g,c,jv(),AG.age);return{p,gross:g,tax:t.irs,ss:t.ss,net:t.net/12}}
+function ageNote(c,P){const g=ageGrp(AG.age);if(g==='adulto')return '';const keep=AG.age;AG.age=40;const r0=calc(c);AG.age=keep;const r1=calc(c),dn=r1.net-r0.net,dc=r0.k.tot-r1.k.tot,L=[];
+ if(dn>=1)L.push('+'+money(dn,c)+P+' líquido (impostos)');if(dc>=1)L.push('−'+money(dc,c)+P+' em transportes');
+ return L.length?'<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900"><b>🎁 Vantagens ('+(g==='jovem'?'jovem':'idoso')+', '+AG.age+' anos):</b> '+L.join(' · ')+'</div>':''}
+function syncAge(){const g=ageGrp(AG.age);document.querySelectorAll('.ab').forEach(b=>{const a=b.dataset.ag===g;b.className='ab px-2 py-1 text-[11px] font-semibold rounded-lg transition-all duration-200 '+(a?'bg-white text-indigo-700 shadow-sm':'text-slate-600')});
+ const j=document.getElementById('jovem'),l=document.getElementById('lblJovem'),v=g==='jovem'?'':'none';j.style.display=v;if(l)l.style.display=v;const i=document.getElementById('ageIn');if(document.activeElement!==i)i.value=AG.age}
 function calc(c){const ps=[];if(st.profile!=='partner')ps.push(person(st.me,c));if(st.profile!=='me')ps.push(person(st.pa,c));
  const couple=st.profile==='couple',gross=ps.reduce((a,x)=>a+x.gross,0),net=ps.reduce((a,x)=>a+x.net,0),k=costs(c,couple);
  return{c,ps,gross,net,k,ppc:net/(c.combIdx/100),sav:net-k.tot,pct:net>0?Math.round((net-k.tot)/net*100):0}}
@@ -438,7 +475,7 @@ function render(){const all=CITIES.map(calc);setTH(all);const ids=new Set(filter
  document.getElementById('list').innerHTML=rows.map(r=>`<div data-id="${r.c.id}" class="item px-3 py-2.5 cursor-pointer hover:bg-slate-50 flex items-center gap-2.5 border-l-4 ${st.sel===r.c.id?'bg-indigo-50/70 border-indigo-600':'border-transparent'}"><span class="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-white shadow-sm" style="background:${colorOf(mval(r))}"></span><div class="flex-1 min-w-0"><div class="text-xs font-semibold truncate">${FLAGS[r.c.country]||'🌍'} ${r.c.name}</div><div class="text-[10px] text-slate-500 truncate">bruto ${inc(r.gross/12,r.c)} • líq. ${inc(r.net,r.c)} • poup. ${money(r.sav,r.c)}</div></div><div class="text-xs font-bold text-right tracking-tight">${SORTF[st.sort](r)}<span class="text-[9px] text-slate-400 font-normal">${/_p$/.test(st.sort)?'':P}</span></div></div>`).join('');
  legend();
  document.querySelectorAll('.pb').forEach(b=>{const a=b.dataset.p===st.profile;b.className='pb px-3 py-1 text-xs font-bold rounded-lg transition-all duration-200 '+(a?'bg-indigo-600 text-white shadow-sm':'text-slate-600')});
- document.querySelectorAll('.mb').forEach(b=>{const a=b.dataset.m===st.metric;b.className='mb px-2 py-1 text-[11px] font-semibold rounded-lg transition-all duration-200 '+(a?'bg-white text-indigo-700 shadow-sm':'text-slate-600')});
+ document.querySelectorAll('.mb').forEach(b=>{const a=b.dataset.m===st.metric;b.className='mb px-2 py-1 text-[11px] font-semibold rounded-lg transition-all duration-200 '+(a?'bg-white text-indigo-700 shadow-sm':'text-slate-600')});syncAge();
  document.getElementById('boxMe').style.display=st.profile==='partner'?'none':'block';document.getElementById('boxPa').style.display=st.profile==='me'?'none':'block';
  cmpBar();if(st.sel)detail(st.sel)}
 function select(id,fly){st.sel=id;const c=CITIES.find(x=>x.id===id);if(fly&&map)map.flyTo([c.lat,c.lng],8,{duration:.8});render()}
@@ -454,7 +491,7 @@ function detail(id){const c=CITIES.find(x=>x.id===id),r=calc(c),el=document.getE
  const emp=(st.profile!=='partner'&&c.e&&EMPC.includes(st.me.c)?`<div><b>💼 Eu:</b> ${c.e}</div>`:'')+(st.profile!=='me'&&c.he&&EMPC.includes(st.pa.c)?`<div class="mt-1"><b>💞 Parceiro/a:</b> ${c.he}</div>`:'');
  const full=st.cmp.length>=3&&!st.cmp.includes(id),inC=st.cmp.includes(id);
  el.innerHTML=`<div class="relative shrink-0">${imgBox(c,130)}<button id="x" class="absolute top-2 right-2 bg-white/90 rounded-full w-7 h-7 text-sm">✕</button></div><div class="p-4 overflow-y-auto space-y-3 text-xs flex-1"><div class="text-slate-500">${c.region?c.region+' • ':''}${c.country}</div><span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold border ${tr[1]}">${tr[0]}</span>
- ${c.group==='us'?'<div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-[11px] text-sky-900"><b>🇺🇸 Nota EUA:</b> valores convertidos de €; o custo de vida inclui seguro de saúde. '+(STATE[c.id]?'Imposto estadual estimado: ~'+(STATE[c.id]*100).toFixed(1).replace('.0','')+'%. ':'Sem imposto estadual sobre o rendimento. ')+'Requer visto de trabalho (H-1B, L-1 ou J-1).</div>':''}${c.group==='ca'?'<div class="p-2.5 rounded-xl bg-red-50 border border-red-200 text-[11px] text-red-900"><b>🇨🇦 Nota Canadá:</b> valores convertidos de €; impostos = CPP/EI (~7%) + escalões federais + imposto provincial estimado (~'+((PROV_CA[c.id]??.1)*100).toFixed(0)+'%). Requer autorização de trabalho (Express Entry, Global Talent Stream ou similar).</div>':''}${people}${st.per==='month'?'<div class="text-[10px] text-slate-400">Base mensal: '+(st.m14&&pays(c)===14?'14 pagamentos':'12 meses anualizados')+' (bruto e líquido)</div>':''}
+ ${c.group==='us'?'<div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-[11px] text-sky-900"><b>🇺🇸 Nota EUA:</b> valores convertidos de €; o custo de vida inclui seguro de saúde. '+(STATE[c.id]?'Imposto estadual estimado: ~'+(STATE[c.id]*100).toFixed(1).replace('.0','')+'%. ':'Sem imposto estadual sobre o rendimento. ')+'Requer visto de trabalho (H-1B, L-1 ou J-1).</div>':''}${c.group==='ca'?'<div class="p-2.5 rounded-xl bg-red-50 border border-red-200 text-[11px] text-red-900"><b>🇨🇦 Nota Canadá:</b> valores convertidos de €; impostos = CPP/EI (~7%) + escalões federais + imposto provincial estimado (~'+((PROV_CA[c.id]??.1)*100).toFixed(0)+'%). Requer autorização de trabalho (Express Entry, Global Talent Stream ou similar).</div>':''}${ageNote(c,P)}${people}${st.per==='month'?'<div class="text-[10px] text-slate-400">Base mensal: '+(st.m14&&pays(c)===14?'14 pagamentos':'12 meses anualizados')+' (bruto e líquido)</div>':''}
  <div class="grid grid-cols-2 gap-2"><div class="p-3 rounded-2xl shadow-sm bg-indigo-50 border border-indigo-100"><div class="text-[11px] text-indigo-700">Líquido total${P}</div><div class="text-lg font-extrabold tracking-tight text-slate-900">${inc(r.net,c)}</div><div class="text-[10px] text-indigo-700/80">Bruto ${inc(r.gross/12,c)}</div></div>
  <div class="p-3 rounded-2xl shadow-sm bg-emerald-50 border border-emerald-100"><div class="text-[11px] text-emerald-700">PPC${P}</div><div class="text-lg font-extrabold tracking-tight text-slate-900">${money(r.ppc,c)}</div><div class="text-[10px] text-emerald-700/80">Índice preços ${c.priceIdx} · renda T1 ${money(c.rentT1,c,1)}</div></div>
  <div class="p-3 rounded-2xl shadow-sm bg-slate-50 border border-slate-200"><div class="text-[11px] text-slate-500">Custo de vida est.${P}</div><div class="text-base font-bold">${money(r.k.tot,c)}</div></div>
@@ -627,7 +664,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,.item');i
  else if(b.id==='cfgBtn'){document.getElementById('cfg').classList.toggle('hidden')}
  else if(b.classList.contains('item')){if(cp.mapPick){mapPickCity(b.dataset.id);return}st.pin=b.dataset.id;select(b.dataset.id,true);if(innerWidth<1024)setSide(false)}
  else if(b.id==='sortDir'){st.dir=st.dir==='asc'?'desc':'asc';sortUI();render()}
- else if(b.id==='fxBtn'){loadRates(true)}});
+ else if(b.id==='fxBtn'){fxClick(b)}});
 document.addEventListener('click',e=>{const f=document.getElementById('cfg');if(!f.classList.contains('hidden')&&!f.contains(e.target)&&!e.target.closest('#cfgBtn'))f.classList.add('hidden')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('cfg').classList.add('hidden')});
 (()=>{const lg=document.getElementById('legend'),tip=()=>document.getElementById('legTip'),inI=n=>n&&n.closest&&n.closest('#legInfo,#legTip');
@@ -637,6 +674,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementB
  document.addEventListener('click',e=>{if(!inI(e.target)&&tip())tip().classList.add('hidden')})})();
 document.getElementById('m14').onchange=e=>{st.m14=e.target.checked;render()};
 document.getElementById('curSel').onchange=e=>{st.cur=e.target.value;render()};document.getElementById('perSel').onchange=e=>{st.per=e.target.value;render()};
+document.getElementById('ageIn').oninput=e=>{const v=Math.round(+e.target.value);if(v>=18&&v<=85){AG.age=v;render()}};
+document.getElementById('ageIn').onchange=e=>{AG.age=Math.min(85,Math.max(18,Math.round(+e.target.value)||AG.age));render()};
+document.querySelectorAll('.ab').forEach(b=>b.onclick=()=>{const g=b.dataset.ag;if(ageGrp(AG.age)!==g){AG.age=({jovem:24,adulto:35,idoso:67})[g];render()}});
 document.getElementById('jovem').onchange=e=>{st.jovem=(+e.target.value)/100;render()};
 document.getElementById('q').oninput=e=>{st.q=e.target.value;render()};
 document.getElementById('sort').onchange=e=>{st.sort=e.target.value;st.dir=st.sort==='alpha'?'asc':'desc';sortUI();render()};
@@ -651,12 +691,25 @@ document.getElementById('tgl').onclick=document.getElementById('pull').onclick=(
  new MutationObserver(()=>{c2.textContent=cnt.textContent}).observe(cnt,{childList:true,characterData:true,subtree:true});c2.textContent=cnt.textContent;
  const closeOnMap=()=>{if(innerWidth<1024&&typeof map!=='undefined'&&map&&!closeOnMap.b){closeOnMap.b=1;map.on('click',()=>{if(innerWidth<1024&&sideOpen)setSide(false)})}};
  closeOnMap();window.addEventListener('load',closeOnMap);sync()})();
-const FX={live:false,date:''},SYM=Object.keys(RATES).filter(k=>k!=='EUR').join(',');
-function fxUI(){document.getElementById('rates').innerHTML=Object.keys(RATES).filter(k=>k!=='EUR').map(k=>`<div class="flex justify-between bg-slate-50 rounded px-2 py-1"><span>${k}</span><b>${RATES[k]}</b></div>`).join('');document.getElementById('fxs').textContent=FX.live?'✅ Câmbios de referência do BCE ('+FX.date+'), atualizados sozinhos de hora a hora.':'⚠️ Sem ligação aos câmbios em direto — a usar valores aproximados.'}
-async function loadRates(force){let d=null;try{const c=JSON.parse(localStorage.getItem('fx')||'null');if(c&&!force&&Date.now()-c.ts<36e5)d=c}catch(e){}
- if(!d){try{const j=await(await fetch('https://api.frankfurter.dev/v1/latest?base=EUR&symbols='+SYM)).json();if(!j.rates)throw 0;d={ts:Date.now(),date:j.date,rates:j.rates}}catch(e1){try{const rows=await(await fetch('https://api.frankfurter.dev/v2/rates?base=EUR&quotes='+SYM)).json();d={ts:Date.now(),date:rows[0].date,rates:Object.fromEntries(rows.map(r=>[r.quote,r.rate]))}}catch(e2){}}
-  if(d)try{localStorage.setItem('fx',JSON.stringify(d))}catch(e){}}
- if(d){Object.assign(RATES,d.rates);FX.live=true;FX.date=d.date}else FX.live=false;fxUI();render()}
+const FX={live:false,date:'',msg:''},SYM=Object.keys(RATES).filter(k=>k!=='EUR').join(',');
+function fxUI(){document.getElementById('rates').innerHTML=Object.keys(RATES).filter(k=>k!=='EUR').map(k=>`<div class="flex justify-between bg-slate-50 rounded px-2 py-1"><span>${k}</span><b>${RATES[k]}</b></div>`).join('');document.getElementById('fxs').textContent=FX.msg||(FX.live?'✅ Câmbios de referência do BCE ('+FX.date+'), atualizados sozinhos de hora a hora.':'⚠️ Sem ligação aos câmbios em direto — a usar valores aproximados.')}
+async function fetchJSON(url,ms){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms||9000);try{const r=await fetch(url,{signal:ac.signal,cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
+const okRates=r=>!!r&&SYM.split(',').every(k=>typeof r[k]==='number'&&r[k]>0);
+// 1.º BCE (Frankfurter); 2.º alternativa open.er-api.com. Devolve null se ambas falharem.
+async function getRates(){
+ try{const j=await fetchJSON('https://api.frankfurter.dev/v1/latest?base=EUR&symbols='+SYM);if(!okRates(j.rates))throw new Error('rates');return{ts:Date.now(),date:j.date,rates:j.rates,src:'bce'}}catch(e1){}
+ try{const j=await fetchJSON('https://open.er-api.com/v6/latest/EUR');if((j.result&&j.result!=='success')||!okRates(j.rates))throw new Error('rates');const rates={};SYM.split(',').forEach(k=>rates[k]=j.rates[k]);const dt=j.time_last_update_utc?new Date(j.time_last_update_utc):new Date();return{ts:Date.now(),date:dt.toISOString().slice(0,10),rates,src:'er'}}catch(e2){}
+ return null}
+// force=true ignora a cache do localStorage; manual=true mostra o resultado em #fxs
+async function loadRates(force,manual){let d=null;
+ if(!force){try{const c=JSON.parse(localStorage.getItem('fx')||'null');if(c&&Date.now()-c.ts<36e5&&okRates(c.rates))d=c}catch(e){}}
+ if(!d){d=await getRates();if(d)try{localStorage.setItem('fx',JSON.stringify(d))}catch(e){}}
+ if(d){Object.assign(RATES,d.rates);FX.live=true;FX.date=d.date;FX.msg=manual?'✅ Câmbios atualizados às '+new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})+' ('+(d.src==='er'?'fonte alternativa':'data BCE')+': '+d.date+')':''}
+ else{FX.live=false;FX.msg=manual?'⚠️ Não foi possível obter câmbios em direto — a usar valores de referência.':''}
+ fxUI();render();return !!d}
+async function fxClick(btn){if(btn.disabled)return;btn.disabled=true;btn.textContent='⏳ A atualizar...';
+ try{await loadRates(true,true)}catch(e){FX.live=false;FX.msg='⚠️ Não foi possível obter câmbios em direto — a usar valores de referência.';fxUI()}
+ finally{btn.disabled=false;btn.textContent='↻ Atualizar agora'}}
 fxUI();loadRates();setInterval(()=>loadRates(true),36e5);
 picker('inMe','lsMe','catMe','me');picker('inPa','lsPa','catPa','pa');
 try{initMap()}catch(e){document.getElementById('map').innerHTML='<div class="p-6 text-sm text-red-600">Não foi possível carregar o mapa — é preciso ligação à internet (Leaflet e mosaicos).</div>'}
@@ -673,5 +726,115 @@ document.querySelector('.gb').click();setSide(sideOpen);sortUI();render();
  document.addEventListener('keydown',e=>{if(e.key==='Escape')setHdr(false)});
  const hook=()=>{if(typeof map!=='undefined'&&map&&!hook.b){hook.b=1;map.on('click',()=>setHdr(false))}};hook();window.addEventListener('load',hook);
  (mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place));place()})();
+</script>
+<script>
+// ===================== ✨ PERGUNTAR AOS DADOS (100% local; lê calc(c) com o perfil, profissão, moeda, período e idade atuais) =====================
+(()=>{
+const $=id=>document.getElementById(id),esc=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const norm=t=>(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9%]+/g,' ').trim();
+const P=()=>'/'+UN[st.per],flag=c=>FLAGS[c.country]||'';
+const cityBtn=c=>`<button type="button" data-ai-city="${c.id}" class="font-semibold text-indigo-700 underline decoration-dotted hover:text-indigo-900">${flag(c)} ${esc(c.name)}</button>`;
+// ---------- cidades (nomes, nomes entre parênteses e alternativas em inglês) ----------
+const ALIAS=[['nyc','us-nyc'],['new york','us-nyc'],['nova york','us-nyc'],['ny','us-nyc'],['san francisco','us-sf'],['sf','us-sf'],['washington','us-dc'],['dc','us-dc'],['london','intl-londres'],['zurich','intl-zurique'],['geneva','intl-genebra'],['munich','intl-munique'],['cologne','intl-colonia'],['milan','intl-milao'],['vienna','intl-viena'],['prague','intl-praga'],['warsaw','intl-varsovia'],['brussels','intl-bruxelas'],['amsterdam','intl-amesterdao'],['athens','intl-atenas'],['copenhagen','intl-copenhaga'],['stockholm','intl-estocolmo'],['helsinki','intl-helsinquia'],['reykjavik','intl-reiquiavique'],['luxembourg','intl-luxemburgo'],['lisbon','pt-lisboa'],['rome','intl-roma'],['turin','intl-turim'],['venice','intl-veneza'],['florence','intl-florenca'],['naples','intl-napoles'],['genoa','intl-genova'],['seville','es-sevilha'],['bilbao','es-bilbau'],['palma','es-palma'],['maiorca','es-palma'],['las palmas','es-las-palmas'],['tenerife','es-tenerife'],['gaia','pt-gaia'],['sjm','pt-sjm'],['vitoria','es-vitoria'],['donostia','es-san-sebastian'],['san sebastian','es-san-sebastian'],['coruna','es-corunha'],['caldas','pt-caldas'],['figueira','pt-figueira'],['viana','pt-viana'],['oporto','pt-porto'],['london ontario','ca-london']];
+const MAP=new Map();CITIES.forEach(c=>{MAP.set(norm(c.name.replace(/\(.*?\)/g,' ')),c.id);const m=c.name.match(/\((.*?)\)/);if(m)MAP.set(norm(m[1]),c.id)});
+ALIAS.forEach(([a,id])=>{if(CITIES.some(c=>c.id===id))MAP.set(norm(a),id)});
+const KEYS=[...MAP.keys()].filter(Boolean).sort((a,b)=>b.length-a.length);
+const byId=id=>CITIES.find(c=>c.id===id);
+function findCities(q){let rest=' '+q+' ';const f=[];for(const k of KEYS){const pat=' '+k+' ';let p=rest.indexOf(pat);while(p>=0){f.push([p,MAP.get(k)]);rest=rest.slice(0,p)+' '.repeat(pat.length)+rest.slice(p+pat.length);p=rest.indexOf(pat)}}
+ f.sort((a,b)=>a[0]-b[0]);const ids=[];f.forEach(([,id])=>{if(!ids.includes(id))ids.push(id)});return ids}
+// ---------- regiões ----------
+const EU=c=>c.group==='pt'||c.group==='es'||c.group==='intl';
+const REGS=[[/\b(mundo|global|mundial|mundiais|todas as cidades)\b/,'todas as cidades',()=>true],
+ [/\b(eua|estados unidos|usa|america)\b/,'EUA',c=>c.group==='us'],[/\bcanada\b/,'Canadá',c=>c.group==='ca'],
+ [/\b(iberia|iberica)\b/,'Península Ibérica',c=>c.group==='pt'||c.group==='es'],[/\b(europa|europeu|europeia|europeias|europeus)\b/,'Europa (PT, ES e restante Europa)',EU],
+ [/\b(portugal|portugues|portuguesa|portugueses|portuguesas)\b/,'Portugal',c=>c.group==='pt'],[/\b(espanha|espanhol|espanhola|espanholas|espanhois)\b/,'Espanha',c=>c.group==='es']];
+const EXTRA_C={'holanda':'Países Baixos','inglaterra':'Reino Unido','uk':'Reino Unido','republica checa':'Chéquia'};
+[...new Set(CITIES.filter(c=>c.group==='intl').map(c=>c.country))].forEach(k=>REGS.push([new RegExp('\\b'+norm(k)+'\\b'),k,c=>c.country===k]));
+Object.entries(EXTRA_C).forEach(([a,k])=>REGS.push([new RegExp('\\b'+a+'\\b'),k,c=>c.country===k]));
+function regionOf(q){const m=REGS.filter(r=>r[0].test(q));if(!m.length)return{label:'todas as cidades',fn:()=>true,none:true};
+ const seen=[];m.forEach(r=>{if(!seen.includes(r[1]))seen.push(r[1])});return{label:seen.join(' + '),fn:c=>m.some(r=>r[2](c))}}
+// ---------- métricas ----------
+const taxM=r=>r.ps.reduce((a,x)=>a+x.tax+x.ss,0)/12,taxR=r=>r.gross>0?r.ps.reduce((a,x)=>a+x.tax+x.ss,0)/r.gross:0;
+const MET={
+ rent:{noun:()=>st.profile==='couple'?'renda (T2, casal)':'renda (T1)',val:r=>r.k.o.r,show:r=>money(r.k.o.r,r.c)+P(),low:true},
+ cost:{noun:()=>'custo de vida',val:r=>r.k.tot,show:r=>money(r.k.tot,r.c)+P(),low:true},
+ net:{noun:()=>'salário líquido',val:r=>r.net,show:r=>inc(r.net,r.c)+P()},
+ gross:{noun:()=>'salário bruto',val:r=>r.gross/12,show:r=>inc(r.gross/12,r.c)+P()},
+ ppc:{noun:()=>'poder de compra (PPC)',val:r=>r.ppc,show:r=>money(r.ppc,r.c)+P()},
+ sav:{noun:()=>'poupança',val:r=>r.sav,show:r=>money(r.sav,r.c)+P()+' · '+r.pct+'% do líquido'},
+ savp:{noun:()=>'taxa de poupança',val:r=>r.pct,show:r=>r.pct+'% do líquido ('+money(r.sav,r.c)+P()+')'},
+ tax:{noun:()=>'carga fiscal (IRS+SS sobre o bruto)',val:r=>taxR(r),show:r=>(taxR(r)*100).toFixed(1).replace('.',',')+'% ('+money(taxM(r),r.c)+P()+')',low:true}};
+function metricOf(q){
+ if(/(poder de compra|\bppc\b)/.test(q))return'ppc';
+ if(/\b(renda|rendas|habitacao|arrendamento|alugar|aluguer|aluguel|t1|t2)\b/.test(q))return'rent';
+ if(/(\bcusto|\bcustos|despesa|gastos?\b|viver|vida cara)/.test(q))return'cost';
+ if(/(poup|sobr|folga|guardar|economiz)/.test(q))return/(%|percent|taxa)/.test(q)?'savp':'sav';
+ if(/\b(imposto|impostos|irs|tributa\w*|descontos|taxa efetiva)\b/.test(q))return'tax';
+ if(/\bbruto\b/.test(q))return'gross';
+ if(/(liquido|ordenado|salario|salarios|vencimento|remuneracao|ganha|ganhar|ganho|paga|pagam)/.test(q))return'net';
+ if(/\bmais (caro|cara|caros|caras|barato|barata|baratos|baratas)\b/.test(q))return'cost';
+ return null}
+const MIN=/\b(menor|menores|mais baixo|mais baixa|mais baixos|mais baixas|mais barato|mais barata|mais baratos|mais baratas|minimo|menos)\b/,MAX=/\b(maior|maiores|mais alto|mais alta|mais altos|mais altas|mais caro|mais cara|mais caros|mais caras|maximo)\b/;
+function dirOf(q,m){if(MIN.test(q))return'min';if(MAX.test(q))return'max';const low=!!MET[m].low;
+ if(/\b(melhor|melhores)\b/.test(q))return low?'min':'max';if(/\b(pior|piores)\b/.test(q))return low?'max':'min';if(/\bmais\b/.test(q))return'max';return low?'min':'max'}
+const NUMW={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10};
+function topN(q){let m=q.match(/\btop\s*(\d+)/)||q.match(/\b(\d+)\s*(melhores|maiores|menores|piores|cidades)/);if(m)return Math.min(10,Math.max(1,+m[1]));
+ m=q.match(/\b(?:top|os|as)\s+(um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez)\b/);if(m)return NUMW[m[1]];return 3}
+// ---------- respostas ----------
+const all=()=>CITIES.map(c=>calc(c));
+function ctxLine(){const r=calc(CITIES[0]),who=st.profile==='couple'?'Eu + Parceiro/a':st.profile==='partner'?'Parceiro/a':'Eu',ag=ageGrp(AG.age);
+ return '<div class="text-[10px] text-slate-400 mt-1">📌 '+esc(who)+' · '+esc(r.ps.map(x=>x.p.n).join(' + '))+' · '+ag+' ('+AG.age+' anos) · '+(st.cur==='LOCAL'?'moeda local':st.cur)+P()+'</div>'}
+const rk=(arr,m,dir)=>arr.slice().sort((a,b)=>dir==='max'?MET[m].val(b)-MET[m].val(a):MET[m].val(a)-MET[m].val(b));
+function answerRank(m,q,note){const reg=regionOf(q),dir=dirOf(q,m),N=topN(q),pool=all().filter(r=>reg.fn(r.c)),R=rk(pool,m,dir),top=R.slice(0,N),opp=R[R.length-1];
+ let h='<div class="font-bold">🏆 '+(dir==='max'?'Maior ':'Menor ')+MET[m].noun()+' · '+esc(reg.label)+'</div>'+(note?'<div class="text-[10px] text-slate-500">'+note+'</div>':'')+'<ol class="mt-1 space-y-0.5">';
+ top.forEach((r,i)=>{h+='<li class="flex justify-between gap-2"><span>'+(i+1)+'. '+cityBtn(r.c)+'</span><b class="text-right">'+MET[m].show(r)+'</b></li>'});
+ h+='</ol>';if(pool.length>N)h+='<div class="mt-1 text-[11px] text-slate-500">No extremo oposto: '+cityBtn(opp.c)+' — '+MET[m].show(opp)+'. Entre '+pool.length+' cidades.</div>';
+ return{html:h+ctxLine(),fly:top[0].c.id}}
+function answerCompare(a,b){const A=calc(byId(a)),B=calc(byId(b)),u0=st.cur==='LOCAL'?'EUR':st.cur,eur=v=>fmt(v*PERM[st.per]*RATES[u0])+' '+SYMB[u0];
+ const rows=[['Salário líquido',r=>inc(r.net,r.c)+P(),r=>r.net,1],[MET.rent.noun().replace(/^./,x=>x.toUpperCase()),r=>MET.rent.show(r),r=>r.k.o.r,-1],['Custo de vida',r=>MET.cost.show(r),r=>r.k.tot,-1],['Poupança',r=>money(r.sav,r.c)+P()+' ('+r.pct+'%)',r=>r.sav,1],['PPC',r=>MET.ppc.show(r),r=>r.ppc,1]];
+ let wa=0,wb=0,t='<div class="font-bold">⚖️ '+cityBtn(A.c)+' vs '+cityBtn(B.c)+'</div><table class="w-full mt-1 text-[11px]"><thead><tr class="text-slate-400 text-left"><th></th><th class="font-semibold">'+esc(A.c.name)+'</th><th class="font-semibold">'+esc(B.c.name)+'</th></tr></thead><tbody>';
+ rows.forEach(([n,f,v,d])=>{const x=v(A)*d,y=v(B)*d,w=x>y?'a':y>x?'b':'';if(w==='a')wa++;if(w==='b')wb++;const cl=k=>w===k?' class="font-bold text-emerald-700 bg-emerald-50 rounded"':'';t+='<tr class="border-t border-slate-100"><td class="py-0.5 pr-1 text-slate-500">'+n+'</td><td'+cl('a')+'>'+(w==='a'?'✓ ':'')+f(A)+'</td><td'+cl('b')+'>'+(w==='b'?'✓ ':'')+f(B)+'</td></tr>'});
+ t+='</tbody></table>';const ds=A.sav-B.sav;
+ t+='<div class="mt-1">'+(wa===wb?'Empate técnico: '+wa+' categorias para cada.':cityBtn(wa>wb?A.c:B.c)+' ganha em '+Math.max(wa,wb)+' de '+rows.length+' categorias.')+(Math.abs(ds)>=1?' Na poupança, '+cityBtn(ds>0?A.c:B.c)+' dá mais '+eur(Math.abs(ds))+P()+'.':'')+'</div>';
+ return{html:t+ctxLine(),fly:null}}
+function answerCity(id,m,q){const r=calc(byId(id)),c=r.c,pool=all();let h='<div class="font-bold">📍 '+cityBtn(c)+'</div>';
+ const rankOf=mm=>rk(pool,mm,'max').findIndex(x=>x.c.id===c.id)+1;
+ if(m==='sav')h+='<div>'+(r.sav>=0?'Sobram ':'Faltam ')+'<b>'+money(Math.abs(r.sav),c)+P()+'</b> ('+r.pct+'% do líquido).</div>';
+ else if(m)h+='<div>'+MET[m].noun().replace(/^./,x=>x.toUpperCase())+': <b>'+MET[m].show(r)+'</b></div>';
+ if(m)h+='<div class="text-[11px] text-slate-500">Posição '+rankOf(m)+'.ª de '+pool.length+' cidades (1.ª = valor mais alto).</div>';
+ h+='<ul class="mt-1 text-[11px] space-y-0.5 text-slate-700"><li>💶 Líquido: <b>'+inc(r.net,c)+P()+'</b> · Bruto: '+inc(r.gross/12,c)+P()+'</li><li>🏠 '+MET.rent.noun().replace(/^./,x=>x.toUpperCase())+': <b>'+money(r.k.o.r,c)+P()+'</b> · Custo de vida: '+money(r.k.tot,c)+P()+'</li><li>🐷 Poupança: <b>'+money(r.sav,c)+P()+'</b> ('+r.pct+'%) · PPC: '+money(r.ppc,c)+P()+'</li></ul>';
+ return{html:h+ctxLine(),fly:c.id}}
+const EX=['Maior renda T1','Onde poupo mais na Europa?','Lisboa vs Zurique'];
+function fallback(){return{html:'Ainda não percebi essa pergunta 🙂 Experimenta, por exemplo:<div class="mt-1 flex flex-col gap-1">'+EX.map(x=>'<button type="button" data-ai-q="'+esc(x)+'" class="text-left px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-semibold">'+esc(x)+'</button>').join('')+'</div><div class="mt-1 text-[11px] text-slate-500">Também sei responder a “quanto sobra em Madrid?”, “top 5 impostos mais altos nos EUA” ou “salário bruto em Londres”.</div>',fly:null}}
+function answer(text){const q=norm(text);if(!q)return fallback();
+ if(/^(ola|oi|ajuda|help|bom dia|boa tarde|boa noite)\b/.test(q)&&!findCities(q).length&&!metricOf(q))return fallback();
+ const cs=findCities(q),m=metricOf(q);
+ if(cs.length>=2)return answerCompare(cs[0],cs[1]);
+ if(cs.length===1)return answerCity(cs[0],m,q);
+ const rank=m||MIN.test(q)||MAX.test(q)||/\b(top|melhor|melhores|pior|piores|ranking)\b/.test(q);
+ if(m)return answerRank(m,q);
+ if(rank&&/\b(cidade|cidades|onde)\b/.test(q)||/\b(top|ranking)\b/.test(q))return answerRank('sav',q,'Sem critério indicado, usei a poupança.');
+ return fallback()}
+window.AIQ={answer,norm,findCities,metricOf};
+// ---------- interface ----------
+const fab=$('aiFab'),win=$('aiWin'),box=$('aiMsgs'),inp=$('aiIn'),send=$('aiSend');let hist=[],greeted=false;
+function add(role,html){hist.push([role,html]);if(hist.length>14)hist.shift();draw()}
+function draw(){box.innerHTML=hist.map(([r,h])=>r==='u'?'<div class="flex justify-end"><div class="max-w-[85%] rounded-2xl rounded-br-md bg-indigo-600 text-white px-3 py-1.5">'+h+'</div></div>':'<div class="flex"><div class="max-w-[95%] rounded-2xl rounded-bl-md bg-slate-100 px-3 py-2">'+h+'</div></div>').join('');box.scrollTop=box.scrollHeight}
+function ask(t){t=(t||'').trim();if(!t)return;add('u',esc(t));let a;try{a=answer(t)}catch(e){a={html:'Ups, algo correu mal ao ler os dados. Tenta reformular a pergunta.',fly:null}}
+ add('a',a.html);if(a.fly&&innerWidth>=640)select(a.fly,true)}
+function open(o){win.classList.toggle('hidden',!o);fab.setAttribute('aria-expanded',o);if(o){if(!greeted){greeted=true;add('a','Olá! Respondo com os dados do simulador, usando o perfil, a profissão, a moeda, o período e a idade que tens agora selecionados. Toca numa pergunta rápida ou escreve a tua.')}draw();if(innerWidth>=640)setTimeout(()=>inp.focus(),50)}}
+fab.onclick=()=>open(win.classList.contains('hidden'));$('aiX').onclick=()=>open(false);
+$('aiClear').onclick=()=>{hist=[];greeted=false;open(true)};
+send.onclick=()=>{ask(inp.value);inp.value='';send.disabled=true};
+inp.oninput=()=>{send.disabled=!inp.value.trim()};inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(inp.value.trim())send.onclick()}};send.disabled=true;
+win.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.aiQ){ask(b.dataset.aiQ)}
+ else if(b.dataset.aiCity){select(b.dataset.aiCity,true);if(innerWidth<640)open(false)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!win.classList.contains('hidden'))open(false)});
+// posição: afasta-se do painel de detalhe (#det) e da barra do comparador (#cmp)
+function place(){const det=!$('det').classList.contains('hidden'),cmp=!$('cmp').classList.contains('hidden'),wide=innerWidth>=640,r=(det&&wide)?'calc(24rem + 1.5rem)':'.75rem';
+ fab.style.right=win.style.right=r;fab.style.bottom=cmp?'6rem':'1.5rem';win.style.bottom=cmp?'8.5rem':'4.5rem';fab.style.display=(det&&!wide)?'none':''}
+const mo=new MutationObserver(place);['det','cmp'].forEach(i=>mo.observe($(i),{attributes:true,attributeFilter:['class']}));addEventListener('resize',place);place();
+})();
 </script>
 </body></html>
