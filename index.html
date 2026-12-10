@@ -22,7 +22,7 @@ body{height:100dvh!important;width:100vw!important}
 #ctl.closed{display:none}
 #zoom{flex-wrap:nowrap!important;overflow-x:auto;top:.4rem!important;left:.4rem!important;right:.4rem!important;pointer-events:auto!important;scrollbar-width:none;padding-bottom:2px}
 #zoom::-webkit-scrollbar{display:none}
-#zoom button{flex:none;padding:.25rem .5rem!important;font-size:11px!important;white-space:nowrap;border-radius:.6rem!important}#zoom select{flex:none;padding:.25rem .35rem!important;font-size:11px!important;border-radius:.6rem!important}
+#zoom button{flex:none;padding:.25rem .5rem!important;font-size:11px!important;white-space:nowrap;border-radius:.6rem!important}
 #legend{top:4.9rem!important;bottom:auto!important;left:.4rem!important;max-width:215px!important;padding:.55rem!important}
 #legend.mhide{display:none}
 #legTip{top:100%!important;bottom:auto!important;margin:.4rem 0 0 0!important;width:12.5rem!important}
@@ -118,7 +118,7 @@ header>#profiles,header>#hr{display:none!important}
   <div id="pickBanner" class="hidden absolute left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-4 py-2 rounded-full bg-indigo-600 text-white text-xs font-bold shadow-xl whitespace-nowrap" style="bottom:4.6rem"></div>
   <button id="legBtn" type="button" class="lg:hidden absolute z-10 left-2 top-[2.75rem] px-2.5 py-1 rounded-xl bg-white/90 backdrop-blur-md shadow-md border border-white/60 text-[11px] font-semibold text-slate-700">🎨 Escala</button>
   <div id="legend" class="mhide absolute bottom-6 left-3 z-10 bg-white/90 backdrop-blur-md shadow-xl border border-white/60 rounded-2xl p-3 text-[11px] max-w-[250px]"></div>
-  <div id="det" class="hidden absolute top-3 right-3 bottom-3 w-[calc(100%-1.5rem)] sm:w-96 bg-white/90 backdrop-blur-md rounded-2xl shadow-xl border border-white/60 z-20 flex flex-col overflow-hidden"></div><div id="cmp" class="hidden absolute bottom-3 left-3 lg:left-[260px] right-3 z-20 bg-slate-900/95 text-white rounded-2xl p-3"></div><button id="aiFab" type="button" aria-expanded="false" aria-controls="aiWin" class="absolute right-3 z-30 bottom-28 top-auto lg:top-3 lg:bottom-auto w-11 h-11 lg:w-auto lg:h-auto inline-flex items-center justify-center lg:gap-1.5 lg:px-2.5 lg:py-1.5 rounded-full lg:rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-500 text-white text-xs font-semibold shadow-xl border border-white/60 transition hover:brightness-110" aria-label="Perguntar ao simulador" title="Perguntar ao simulador"><span class="text-base leading-none lg:text-xs">💬</span><span class="hidden lg:inline">Perguntar ao simulador</span></button>
+  <div id="det" class="hidden absolute top-3 right-3 bottom-3 w-[calc(100%-1.5rem)] sm:w-96 bg-white/90 backdrop-blur-md rounded-2xl shadow-xl border border-white/60 z-20 flex flex-col overflow-hidden"></div><div id="cmp" class="hidden absolute bottom-3 left-3 lg:left-[260px] right-3 z-20 bg-slate-900/95 text-white rounded-2xl p-3"></div><button id="aiFab" type="button" aria-expanded="false" aria-controls="aiWin" class="absolute right-3 z-30 bottom-28 top-auto sm:top-3 sm:bottom-auto w-11 h-11 sm:w-auto sm:h-auto inline-flex items-center justify-center sm:gap-1.5 sm:px-2.5 sm:py-1.5 rounded-full sm:rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-500 text-white text-xs font-semibold shadow-xl border border-white/60 transition hover:brightness-110" aria-label="Perguntar ao simulador" title="Perguntar ao simulador"><span class="text-base leading-none sm:text-xs">💬</span><span class="hidden sm:inline">Perguntar ao simulador</span></button>
 <section id="aiWin" role="dialog" aria-label="Perguntar ao simulador" class="hidden absolute right-3 z-40 w-80 sm:w-96 flex flex-col bg-white/95 backdrop-blur-md shadow-2xl border border-slate-200 rounded-2xl overflow-hidden" style="bottom:8rem;max-height:calc(100% - 9rem)">
  <div class="flex items-center justify-between px-3 py-2 border-b border-slate-200"><div class="font-bold text-xs text-slate-800">💬 Perguntar ao simulador</div><div class="flex items-center gap-1"><button id="aiClear" type="button" class="px-2 py-1 rounded-lg text-[10px] font-semibold text-slate-500 hover:bg-slate-100">Limpar</button><button id="aiX" type="button" aria-label="Fechar" class="w-7 h-7 rounded-lg text-slate-500 hover:bg-slate-100">✕</button></div></div>
  <div id="aiQuick" class="grid grid-cols-2 gap-1.5 px-3 pt-2"><button type="button" data-ai-q="Maior renda T1" class="px-2 py-1.5 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-700 text-[11px] font-semibold text-left">Maior renda T1</button><button type="button" data-ai-q="Onde poupo mais na Europa?" class="px-2 py-1.5 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-700 text-[11px] font-semibold text-left">Onde poupo mais na Europa?</button><button type="button" data-ai-q="Menor custo de vida em Portugal" class="px-2 py-1.5 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-700 text-[11px] font-semibold text-left">Menor custo de vida em Portugal</button><button type="button" data-ai-q="Lisboa vs Zurique" class="px-2 py-1.5 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-700 text-[11px] font-semibold text-left">Lisboa vs Zurique</button></div>
@@ -413,6 +413,13 @@ function calc(c){const ps=[];if(st.profile!=='partner')ps.push(person(st.me,c));
 const mval=r=>st.metric==='gross'?r.gross/12:st.metric==='ppc'?r.ppc:st.metric==='savings'?r.sav:r.net;
 const COLS=['#ef4444','#f59e0b','#eab308','#84cc16','#10b981'];
 let TH=[];
+/* Zonas partilhadas: os botões da lista (PT, ES…) e os do mapa (Portugal, Espanha…) usam exatamente o mesmo estado */
+const ZK=['iber','pt','es','intl','us','ca','all'];
+const ZVIEW={iber:[[40.2,-4.5],6],pt:[[39.6,-8.1],7],es:[[40.3,-3.5],6],intl:[[49,10],4],us:[[38.5,-96],4],ca:[[53,-97],3],all:[[41,-35],3]};
+const inGroup=c=>st.group==='all'||(st.group==='iber'?(c.group==='pt'||c.group==='es'):c.group===st.group);
+function zoneUI(){document.querySelectorAll('#zoom button[data-z]').forEach(x=>{const on=ZK[+x.dataset.z]===st.group;x.style.background=on?'#4f46e5':'';x.style.color=on?'#fff':''});
+ document.querySelectorAll('.gb').forEach(x=>x.className='gb px-1 py-1.5 text-[10px] font-semibold rounded-lg border '+(x.dataset.g===st.group?'bg-indigo-600 text-white border-indigo-600':'border-slate-200 bg-white'))}
+function setGroup(g,fly){st.group=g;zoneUI();if(fly&&map){const v=ZVIEW[g];map.closePopup();map.flyTo(v[0],v[1],{duration:.9})}render()}
 function setTH(rs){const v=rs.map(mval).sort((a,b)=>a-b);TH=[.2,.4,.6,.8].map(q=>v[Math.floor(q*(v.length-1))])}
 const colorOf=v=>COLS[TH.filter(t=>v>t).length];
 // ===================== FOTOS (Wikipédia, carregadas ao vivo) =====================
@@ -446,22 +453,8 @@ function popupHtml(c){const r=calc(c),P='/'+UN[st.per],row=(a,b,cl)=>`<div class
 let map;const mk={};
 function initMap(){map=L.map('map',{center:[40.2,-4.5],zoom:6,minZoom:2,maxZoom:13,zoomControl:false});L.control.zoom({position:'bottomright'}).addTo(map);
  const CARTO_KEY='';/* opcional: chave gratuita em carto.com/basemaps/apikey para usar o estilo Voyager */
- const KEY=CARTO_KEY,K=u=>u+'?key='+encodeURIComponent(KEY),ESRI=p=>'https://server.arcgisonline.com/ArcGIS/rest/services/'+p+'/MapServer/tile/{z}/{y}/{x}',CA={attribution:'&copy; OpenStreetMap &copy; CARTO',maxZoom:19},EA={attribution:'Tiles &copy; Esri',maxZoom:19},EA16={attribution:'Tiles &copy; Esri',maxZoom:16};
- /* [nome, url, opções, cor de fundo] — os 3 primeiros (CARTO) só aparecem com chave gratuita em CARTO_KEY */
- const MS=[...(KEY?[['Voyager',K('https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'),CA,'#e8eef5'],['Claro',K('https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png'),CA,'#e8eef5'],['Escuro',K('https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png'),CA,'#1a1c20']]:[]),
-  ['Ruas',ESRI('World_Street_Map'),EA,'#aad3df'],['Topográfico',ESRI('World_Topo_Map'),EA,'#aad3df'],['Cinza',ESRI('Canvas/World_Light_Gray_Base'),EA16,'#e8eef5'],['Escuro (Esri)',ESRI('Canvas/World_Dark_Gray_Base'),EA16,'#1a1c20'],['Satélite',ESRI('World_Imagery'),{attribution:'Tiles &copy; Esri, Maxar, Earthstar Geographics',maxZoom:18},'#0b2a3d'],
-  ['OpenStreetMap','https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap',subdomains:'abc',maxZoom:19},'#aad3df']];
- let saved='';try{saved=localStorage.getItem('mapStyle')||''}catch(e){}
- let tIx=Math.max(0,MS.findIndex(m=>m[0]===saved)),tLay=null,mapSel=null;
- const useTiles=()=>{if(tLay)map.removeLayer(tLay);let ok=0,bad=0;const m=MS[tIx],me=tLay=L.tileLayer(m[1],m[2]).addTo(map);map.getContainer().style.background=m[3];me.on('tileload',()=>{ok++});
-  me.on('tileerror',()=>{bad++;if(me===tLay&&!ok&&bad>=4&&tIx<MS.length-1){tIx=MS.length-1;useTiles()}});if(mapSel)mapSel.value=String(tIx)};
- window.mountMapStyle=()=>{const z=document.getElementById('zoom');if(!z)return;
-  if(!mapSel){mapSel=document.createElement('select');mapSel.id='mapStyle';mapSel.title='Estilo do mapa';mapSel.setAttribute('aria-label','Estilo do mapa');
-   mapSel.className='pointer-events-auto px-2 py-1.5 rounded-xl bg-white/90 backdrop-blur-md hover:bg-white text-xs font-semibold text-slate-700 shadow-xl border border-white/60 transition cursor-pointer';
-   mapSel.innerHTML=MS.map((m,i)=>'<option value="'+i+'">🗺️ '+m[0]+'</option>').join('');mapSel.value=String(tIx);
-   mapSel.onchange=()=>{tIx=+mapSel.value;useTiles();try{localStorage.setItem('mapStyle',MS[tIx][0])}catch(e){}}}
-  if(!z.contains(mapSel))z.appendChild(mapSel)};
- useTiles();mountMapStyle();
+ const TL=[...(CARTO_KEY?[['https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key='+CARTO_KEY,{attribution:'&copy; OpenStreetMap &copy; CARTO',maxZoom:19}]]:[]),['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles &copy; Esri',maxZoom:16}],['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{attribution:'&copy; Esri',maxZoom:19}],['https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap',subdomains:'abc',maxZoom:19}]];
+ let tIx=0,tLay=null;const useTiles=()=>{if(tLay)map.removeLayer(tLay);let ok=0,bad=0;const me=tLay=L.tileLayer(TL[tIx][0],TL[tIx][1]).addTo(map);me.on('tileload',()=>{ok++});me.on('tileerror',()=>{bad++;if(me===tLay&&!ok&&bad>=4&&tIx<TL.length-1){tIx++;useTiles()}})};useTiles();
  CITIES.forEach(c=>{const m=L.circleMarker([c.lat,c.lng],{radius:c.tier===1?10:c.tier===2?7.5:5.5,fillColor:'#3b82f6',color:c.tier===1?'#0f172a':'#fff',weight:c.tier===1?2:c.tier===2?1.5:1,fillOpacity:.9}).addTo(map);
   m.bindPopup('',{maxWidth:250,minWidth:250,autoPan:false,offset:[0,-4]});
   const open=()=>{m.setPopupContent(popupHtml(c));m.openPopup();paintImg(c)};
@@ -470,23 +463,25 @@ function initMap(){map=L.map('map',{center:[40.2,-4.5],zoom:6,minZoom:2,maxZoom:
  map.on('click',()=>{st.pin=null});map.on('moveend',()=>{if(st.cur==='LOCAL')legend()});new ResizeObserver(()=>map.invalidateSize()).observe(document.getElementById('map'));setTimeout(()=>map.invalidateSize(),150)}
 // ===================== RENDER =====================
 const TIER={1:['Hub Principal de Carreira','bg-indigo-50 text-indigo-700 border-indigo-200'],2:['Hub Regional / Empresas & Serviços','bg-sky-50 text-sky-700 border-sky-200'],3:['Mercado Local Limitado — Ideal em Remoto/Híbrido','bg-amber-50 text-amber-800 border-amber-200']};
-function filtered(){const q=norm(st.q.trim());return CITIES.filter(c=>(st.group==='all'||c.group===st.group)&&(!q||norm(c.name+' '+c.country+' '+c.region).includes(q)))}
+function filtered(){const q=norm(st.q.trim());return CITIES.filter(c=>inGroup(c)&&(!q||norm(c.name+' '+c.country+' '+c.region).includes(q)))}
 const CNAME={EUR:'Euro',USD:'Dólar',GBP:'Libra',CHF:'Franco suíço',DKK:'Coroa dinamarquesa',SEK:'Coroa sueca',NOK:'Coroa norueguesa',PLN:'Zloty',CZK:'Coroa checa',HUF:'Forint',RON:'Leu romeno',CAD:'Dólar canadiano',ISK:'Coroa islandesa'};
 let viewCur='EUR';
 function viewCurrency(){if(!map)return viewCur;const b=map.getBounds(),m=map.getCenter(),k=Math.cos(m.lat*Math.PI/180);let best=null,bd=1e9;CITIES.forEach(c=>{if(!b.contains([c.lat,c.lng]))return;const d=(c.lat-m.lat)**2+((c.lng-m.lng)*k)**2;if(d<bd){bd=d;best=c}});return best?curOf(best):viewCur}
 function legend(){const loc=st.cur==='LOCAL';if(loc)viewCur=viewCurrency();const u0=loc?viewCur:st.cur,P='/'+UN[st.per],lab={gross:'Bruto',net:'Líquido',ppc:'Poder de compra',savings:'Poupança'}[st.metric],lf=v=>nf(v*RATES[u0]*PERM[st.per]),b=['≤'+lf(TH[0]),lf(TH[0])+'–'+lf(TH[1]),lf(TH[1])+'–'+lf(TH[2]),lf(TH[2])+'–'+lf(TH[3]),'>'+lf(TH[3])];
  const who=st.profile==='couple'?'Casal':(st.profile==='partner'?st.pa:st.me).n.replace(/ · .*$/,'');
- document.getElementById('legend').innerHTML=`<div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="text-[10px] font-semibold uppercase tracking-wide text-indigo-600 truncate" title="${who}">${st.profile==='couple'?'👥':st.profile==='partner'?'💞':'💼'} ${who}</div><div class="font-bold mb-1.5 text-slate-800">${lab} (${SYMB[u0]}${P}${st.per==='month'?' · base 12m':''})</div></div><span class="relative shrink-0"><button id="legInfo" type="button" aria-label="Escala dinâmica" class="w-5 h-5 rounded-full border border-slate-300 bg-white/80 text-slate-500 hover:text-indigo-700 hover:border-indigo-400 text-[11px] font-bold italic font-serif leading-none flex items-center justify-center">i</button><div id="legTip" class="hidden absolute right-0 bottom-full mb-2 w-56 rounded-xl bg-slate-900/95 text-white text-[10px] leading-snug p-2.5 shadow-xl z-50">Escala dinâmica: os intervalos das cores variam de profissão para profissão e consoante a métrica escolhida (a mesma cor representa valores diferentes).</div></span></div>`+COLS.map((c,i)=>`<div class="flex items-center gap-2 leading-5"><span class="w-3 h-3 rounded-full ring-1 ring-white shadow-sm" style="background:${c}"></span>${b[i]}</div>`).join('')+(loc?`<div class="text-[10px] text-slate-500 mt-1.5 pt-1.5 border-t border-slate-100">📍 Moeda desta zona: <b>${CNAME[u0]}</b></div>`:'')}
+ document.getElementById('legend').innerHTML=`<div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="text-[10px] font-semibold uppercase tracking-wide text-indigo-600 truncate" title="${who}">${st.profile==='couple'?'👥':st.profile==='partner'?'💞':'💼'} ${who}</div><div class="font-bold mb-1.5 text-slate-800">${lab} (${SYMB[u0]}${P}${st.per==='month'?' · base 12m':''})</div></div><span class="relative shrink-0"><button id="legInfo" type="button" aria-label="Escala dinâmica" class="w-5 h-5 rounded-full border border-slate-300 bg-white/80 text-slate-500 hover:text-indigo-700 hover:border-indigo-400 text-[11px] font-bold italic font-serif leading-none flex items-center justify-center">i</button><div id="legTip" class="hidden absolute right-0 bottom-full mb-2 w-56 rounded-xl bg-slate-900/95 text-white text-[10px] leading-snug p-2.5 shadow-xl z-50">Escala dinâmica: os intervalos das cores variam consoante a zona escolhida (PT, ES, Europa…), a profissão e a métrica (a mesma cor representa valores diferentes).</div></span></div>`+COLS.map((c,i)=>`<div class="flex items-center gap-2 leading-5"><span class="w-3 h-3 rounded-full ring-1 ring-white shadow-sm" style="background:${c}"></span>${b[i]}</div>`).join('')+(loc?`<div class="text-[10px] text-slate-500 mt-1.5 pt-1.5 border-t border-slate-100">📍 Moeda desta zona: <b>${CNAME[u0]}</b></div>`:'')}
 const SORTV={net:r=>r.net*m14f(r.c),gross:r=>r.gross/12*m14f(r.c),ppc:r=>r.ppc,sav:r=>r.sav,col:r=>r.k.tot,tax:r=>r.ps.reduce((a,x)=>a+x.tax+x.ss,0)/12*m14f(r.c),sav_p:r=>r.net>0?r.sav/r.net*100:-1e9,col_p:r=>r.net>0?r.k.tot/r.net*100:1e9,tax_p:r=>r.gross>0?r.ps.reduce((a,x)=>a+x.tax+x.ss,0)/r.gross*100:0};
 const pctf=v=>Math.abs(v)>=1e8?'n/d':v.toLocaleString('pt-PT',{minimumFractionDigits:1,maximumFractionDigits:1})+' %';
 const SORTF={net:r=>inc(r.net,r.c),gross:r=>inc(r.gross/12,r.c),ppc:r=>money(r.ppc,r.c),sav:r=>money(r.sav,r.c),col:r=>money(r.k.tot,r.c),tax:r=>inc(SORTV.tax(r)/m14f(r.c),r.c),alpha:r=>mm(r),sav_p:r=>pctf(SORTV.sav_p(r)),col_p:r=>pctf(SORTV.col_p(r)),tax_p:r=>pctf(SORTV.tax_p(r))};
 function sortUI(){const b=document.getElementById('sortDir'),a=st.dir==='asc',al=st.sort==='alpha';b.title=al?(a?'A → Z':'Z → A'):(a?'Menor para maior':'Maior para menor');b.setAttribute('aria-label',b.title);
  b.innerHTML=al?`<span class="text-[10px] font-extrabold tracking-tight">${a?'A→Z':'Z→A'}</span>`:`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">${(a?[4,8,13]:[13,8,4]).map((w,i)=>`<line x1="2" y1="${3+i*5}" x2="${2+w}" y2="${3+i*5}"/>`).join('')}</svg>`}
-function render(){const all=CITIES.map(calc);setTH(all);const ids=new Set(filtered().map(c=>c.id)),P='/'+UN[st.per],act=[],ina=[];
- try{all.forEach(r=>{const m=mk[r.c.id];if(!m)return;const on=ids.has(r.c.id),t1=r.c.tier===1,sel=st.sel===r.c.id;
+function render(){const all=CITIES.map(calc),ids=new Set(filtered().map(c=>c.id)),vis=all.filter(r=>ids.has(r.c.id));setTH(vis.length>1?vis:all.filter(r=>inGroup(r.c)).length>1?all.filter(r=>inGroup(r.c)):all);const P='/'+UN[st.per],act=[],ina=[];
+ try{all.forEach(r=>{const m=mk[r.c.id];if(!m)return;
+  if(!inGroup(r.c)){if(map.hasLayer(m))m.remove();return}if(!map.hasLayer(m))m.addTo(map);
+  const on=ids.has(r.c.id),t1=r.c.tier===1,sel=st.sel===r.c.id;
   m.setStyle(on?{fillColor:colorOf(mval(r)),fillOpacity:.92,opacity:1,weight:sel?3:t1?2:r.c.tier===2?1.5:1,color:sel?'#4f46e5':t1?'#0f172a':'#fff'}:{fillColor:'#cbd5e1',color:sel?'#4f46e5':'#94a3b8',fillOpacity:.22,opacity:sel?1:.3,weight:sel?3:1});
   (on?act:ina).push(m)});
- const sig=[...ids].join(',')+'|'+st.sel;if(sig!==window._sig){window._sig=sig;ina.forEach(m=>m.bringToBack());act.sort((a,b)=>b._t-a._t).forEach(m=>m.bringToFront());if(st.sel&&mk[st.sel]&&ids.has(st.sel))mk[st.sel].bringToFront()}}catch(err){console.error('mapa',err)}
+ const sig=st.group+'|'+[...ids].join(',')+'|'+st.sel;if(sig!==window._sig){window._sig=sig;ina.forEach(m=>m.bringToBack());act.sort((a,b)=>b._t-a._t).forEach(m=>m.bringToFront());if(st.sel&&mk[st.sel]&&ids.has(st.sel))mk[st.sel].bringToFront()}}catch(err){console.error('mapa',err)}
  const dir=st.dir==='asc'?1:-1,sv=SORTV[st.sort];let rows=all.filter(r=>ids.has(r.c.id));rows.sort(st.sort==='alpha'?(a,b)=>dir*a.c.name.localeCompare(b.c.name,'pt'):(a,b)=>dir*(sv(a)-sv(b)));
  document.getElementById('cnt').textContent=rows.length+' cidades';
  document.getElementById('list').innerHTML=rows.map(r=>`<div data-id="${r.c.id}" class="item px-3 py-2.5 cursor-pointer hover:bg-slate-50 flex items-center gap-2.5 border-l-4 ${st.sel===r.c.id?'bg-indigo-50/70 border-indigo-600':'border-transparent'}"><span class="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-white shadow-sm" style="background:${colorOf(mval(r))}"></span><div class="flex-1 min-w-0"><div class="text-xs font-semibold truncate">${FLAGS[r.c.country]||'🌍'} ${r.c.name}</div><div class="text-[10px] text-slate-500 truncate">bruto ${inc(r.gross/12,r.c)} • líq. ${inc(r.net,r.c)} • poup. ${money(r.sav,r.c)}</div></div><div class="text-xs font-bold text-right tracking-tight">${SORTF[st.sort](r)}<span class="text-[9px] text-slate-400 font-normal">${/_p$/.test(st.sort)?'':P}</span></div></div>`).join('');
@@ -669,11 +664,11 @@ document.getElementById('nProf').textContent=PROFS.length.toLocaleString('pt-PT'
 const cnt=g=>CITIES.filter(c=>c.group===g).length;
 document.getElementById('groups').innerHTML=[['all','Todas'],['pt','PT ('+cnt('pt')+')'],['es','ES ('+cnt('es')+')'],['intl','Europa ('+cnt('intl')+')'],['us','EUA ('+cnt('us')+')'],['ca','CA ('+cnt('ca')+')']].map(([g,x])=>`<button data-g="${g}" class="gb px-1 py-1.5 text-[10px] font-semibold rounded-lg border border-slate-200 bg-white">${x}</button>`).join('');
 const ZB=[['Península Ibérica',[40.2,-4.5],6],['🇵🇹 Portugal ('+cnt('pt')+')',[39.6,-8.1],7],['🇪🇸 Espanha ('+cnt('es')+')',[40.3,-3.5],6],['🇪🇺 Europa ('+cnt('intl')+')',[49,10],4],['🇺🇸 EUA ('+cnt('us')+')',[38.5,-96],4],['🇨🇦 Canadá ('+cnt('ca')+')',[53,-97],3],['🌍 Mundo ('+CITIES.length+')',[41,-35],3]];
-document.getElementById('zoom').innerHTML=ZB.map(([t,,],k)=>`<button data-z="${k}" class="pointer-events-auto px-2.5 py-1.5 rounded-xl bg-white/90 backdrop-blur-md hover:bg-white text-xs font-semibold shadow-xl border border-white/60 transition">${t}</button>`).join('');if(window.mountMapStyle)mountMapStyle();
+document.getElementById('zoom').innerHTML=ZB.map(([t,,],k)=>`<button data-z="${k}" class="pointer-events-auto px-2.5 py-1.5 rounded-xl bg-white/90 backdrop-blur-md hover:bg-white text-xs font-semibold shadow-xl border border-white/60 transition">${t}</button>`).join('');
 document.addEventListener('click',e=>{const b=e.target.closest('button,.item');if(!b)return;
  if(b.dataset.p){st.profile=b.dataset.p;render()}else if(b.dataset.m){st.metric=b.dataset.m;render()}
- else if(b.dataset.g){st.group=b.dataset.g;document.querySelectorAll('.gb').forEach(x=>x.className='gb px-1 py-1.5 text-[10px] font-semibold rounded-lg border '+(x===b?'bg-indigo-600 text-white border-indigo-600':'border-slate-200 bg-white'));render()}
- else if(b.dataset.z){const z=ZB[+b.dataset.z];if(map)map.flyTo(z[1],z[2],{duration:.9})}
+ else if(b.dataset.g){setGroup(b.dataset.g,true)}
+ else if(b.dataset.z){setGroup(ZK[+b.dataset.z],true)}
  else if(b.dataset.cmp){const id=b.dataset.cmp,k=st.cmp.indexOf(id);if(k>=0)st.cmp.splice(k,1);else if(st.cmp.length<3)st.cmp.push(id);render()}
  else if(b.dataset.rm){st.cmp=st.cmp.filter(x=>x!==b.dataset.rm);render()}
  else if(b.id==='cmpClr'){st.cmp=[];render()}
@@ -730,7 +725,7 @@ async function fxClick(btn){if(btn.disabled)return;btn.disabled=true;btn.textCon
 fxUI();loadRates();setInterval(()=>loadRates(true),36e5);
 picker('inMe','lsMe','catMe','me');picker('inPa','lsPa','catPa','pa');
 try{initMap()}catch(e){document.getElementById('map').innerHTML='<div class="p-6 text-sm text-red-600">Não foi possível carregar o mapa — é preciso ligação à internet (Leaflet e mosaicos).</div>'}
-document.querySelector('.gb').click();setSide(sideOpen);sortUI();render();
+setGroup('all',false);setSide(sideOpen);sortUI();render();
 </script>
 <script>
 (()=>{const mq=matchMedia('(max-width:767px)'),H=document.querySelector('header'),D=document.getElementById('hdrDrawer'),B=document.getElementById('hdrBack'),bd=document.getElementById('hdrBody'),M=document.getElementById('menuBtn'),pr=document.getElementById('profiles'),hr=document.getElementById('hr');
@@ -849,13 +844,13 @@ win.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  else if(b.dataset.aiCity){select(b.dataset.aiCity,true);if(innerWidth<640)open(false)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!win.classList.contains('hidden'))open(false)});
 // posição: afasta-se do painel de detalhe (#det) e da barra do comparador (#cmp)
-function place(){const det=!$('det').classList.contains('hidden'),cmp=!$('cmp').classList.contains('hidden'),wide=innerWidth>=1024,r=(det&&wide)?'calc(24rem + 1.5rem)':'.75rem';
- fab.style.right=win.style.right=r;{const zr=$('zoom');if(zr)zr.style.right=wide?'calc('+r+' + '+((fab.offsetWidth||190)+8)+'px)':''}fab.style.display=(det&&!wide)?'none':'';fab.style.top='';fab.style.bottom=(!wide&&cmp)?'8rem':'';
+function place(){const det=!$('det').classList.contains('hidden'),cmp=!$('cmp').classList.contains('hidden'),wide=innerWidth>=640,r=(det&&wide)?'calc(24rem + 1.5rem)':'.75rem';
+ fab.style.right=win.style.right=r;fab.style.display=(det&&!wide)?'none':'';fab.style.top='';fab.style.bottom=(!wide&&cmp)?'8rem':'';
  if(wide){/* desktop: mesma linha dos chips (top-3), janela abre por baixo */
   win.style.top='3.5rem';win.style.bottom='auto';win.style.maxHeight='calc(100% - '+(cmp?'11.5rem':'4.5rem')+')'}
  else{/* mobile: canto inferior direito, acima dos botões de zoom */
   win.style.top='auto';win.style.bottom=cmp?'11.25rem':'10.25rem';win.style.maxHeight='calc(100% - 12.5rem)'}}
-const mo=new MutationObserver(place);['det','cmp'].forEach(i=>mo.observe($(i),{attributes:true,attributeFilter:['class']}));addEventListener('resize',place);addEventListener('load',place);place();setTimeout(place,400);setTimeout(place,1500);
+const mo=new MutationObserver(place);['det','cmp'].forEach(i=>mo.observe($(i),{attributes:true,attributeFilter:['class']}));addEventListener('resize',place);place();
 })();
 </script>
 </body></html>
