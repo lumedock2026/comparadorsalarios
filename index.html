@@ -475,7 +475,7 @@ const pctf=v=>Math.abs(v)>=1e8?'n/d':v.toLocaleString('pt-PT',{minimumFractionDi
 const SORTF={net:r=>inc(r.net,r.c),gross:r=>inc(r.gross/12,r.c),ppc:r=>money(r.ppc,r.c),sav:r=>money(r.sav,r.c),col:r=>money(r.k.tot,r.c),tax:r=>inc(SORTV.tax(r)/m14f(r.c),r.c),alpha:r=>mm(r),sav_p:r=>pctf(SORTV.sav_p(r)),col_p:r=>pctf(SORTV.col_p(r)),tax_p:r=>pctf(SORTV.tax_p(r))};
 function sortUI(){const b=document.getElementById('sortDir'),a=st.dir==='asc',al=st.sort==='alpha';b.title=al?(a?'A → Z':'Z → A'):(a?'Menor para maior':'Maior para menor');b.setAttribute('aria-label',b.title);
  b.innerHTML=al?`<span class="text-[10px] font-extrabold tracking-tight">${a?'A→Z':'Z→A'}</span>`:`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">${(a?[4,8,13]:[13,8,4]).map((w,i)=>`<line x1="2" y1="${3+i*5}" x2="${2+w}" y2="${3+i*5}"/>`).join('')}</svg>`}
-function render(){const all=CITIES.map(calc),ids=new Set(filtered().map(c=>c.id)),vis=all.filter(r=>ids.has(r.c.id));setTH(vis.length>1?vis:all.filter(r=>inGroup(r.c)).length>1?all.filter(r=>inGroup(r.c)):all);const P='/'+UN[st.per],act=[],ina=[];
+function render(){const all=CITIES.map(calc),ids=new Set(filtered().map(c=>c.id)),vis=all.filter(r=>ids.has(r.c.id)),zv=all.filter(r=>inGroup(r.c));setTH(zv.length>1?zv:all)/* escala só muda com a zona: cidades da zona e os seus valores, a pesquisa não mexe */;const P='/'+UN[st.per],act=[],ina=[];
  try{all.forEach(r=>{const m=mk[r.c.id];if(!m)return;
   if(!inGroup(r.c)){if(map.hasLayer(m))m.remove();return}if(!map.hasLayer(m))m.addTo(map);
   const on=ids.has(r.c.id),t1=r.c.tier===1,sel=st.sel===r.c.id;
