@@ -62,7 +62,7 @@ header>#profiles,header>#hr{display:none!important}
 #hdrBody #cmpHdr{width:100%;padding:.6rem!important;font-size:13px!important}
 #hdrBody #cmpHdr span{display:inline!important}
 #hdrBody #cfgBtn{width:100%;padding:.55rem!important;font-size:13px!important;text-align:center}
-#hdrBody #cfgBtn::after{content:" Definições (moeda e período)";font-weight:600}
+#hdrBody #cfgBtn::after{content:" Definições (mapa, moeda e período)";font-weight:600}
 #cfg{top:4rem!important;left:.5rem!important;right:.5rem!important;width:auto!important;max-height:calc(100dvh - 5rem);overflow-y:auto;z-index:70!important}
 }
 
@@ -98,6 +98,7 @@ header>#profiles,header>#hr{display:none!important}
 
 <div id="cfg" class="hidden fixed top-14 right-3 z-50 w-72 bg-white/90 backdrop-blur-md border border-white/60 rounded-2xl shadow-xl p-4 text-xs space-y-3">
  <div class="font-bold text-sm pr-6">⚙️ Definições</div><button id="cfgX" aria-label="Fechar" class="absolute top-2 right-3 text-slate-400 hover:text-slate-700 text-base">✕</button>
+ <div><div class="font-semibold mb-1.5">🗺️ Estilo do mapa</div><div id="mapStyles" class="grid grid-cols-2 gap-2"></div></div>
  <label class="block font-semibold">Moeda<select id="curSel" class="w-full mt-1 border border-slate-200 rounded-lg px-2 py-1.5"><option value="EUR">€ Euro</option><option value="USD">$ Dólar</option><option value="GBP">£ Libra</option><option value="CAD">C$ Dólar canadiano</option><option value="LOCAL">📍 Moeda local da cidade</option></select></label>
  <label class="block font-semibold">Período<select id="perSel" class="w-full mt-1 border border-slate-200 rounded-lg px-2 py-1.5"><option value="hour">Hora</option><option value="day">Dia</option><option value="week">Semana</option><option value="month" selected>Mês</option><option value="year">Ano</option></select></label>
  <label class="flex items-start gap-2 font-semibold"><input id="m14" type="checkbox" class="mt-0.5"><span>Mostrar mensal em 14 meses (PT/ES)<span class="block font-normal text-[10px] text-slate-400">Por defeito: 12 meses anualizados, para comparar cidades de forma justa. Só altera o bruto e o líquido mensais de Portugal e Espanha.</span></span></label>
@@ -450,11 +451,25 @@ const imgBox=(c,h)=>`<div data-img="${c.id}" style="height:${h}px;${tileCss(c)}"
 function popupHtml(c){const r=calc(c),P='/'+UN[st.per],row=(a,b,cl)=>`<div class="flex justify-between"><span>${a}</span><b class="${cl||''}">${b}</b></div>`;
  return imgBox(c,100)+`<div class="p-3 text-[11px] space-y-1 text-slate-700"><div class="text-slate-500">${c.region?c.region+' • ':''}${c.country}</div>`+(r.ps.length>1?r.ps.map((x,i)=>row(i?'💞 bruto':'💼 bruto',inc(x.gross/12,c))).join(''):'')+row('Bruto'+P,inc(r.gross/12,c))+row('Líquido'+P,inc(r.net,c),'text-indigo-700')+row('PPC'+P,money(r.ppc,c),'text-emerald-700')+row('Custo de vida'+P,money(r.k.tot,c))+row('Poupança'+P,money(r.sav,c)+' ('+r.pct+'%)',r.sav<0?'text-red-600':'text-amber-700')+`<div class="text-[10px] text-slate-400 pt-1">${r.ps.map(x=>x.p.n).join(' + ')}</div></div>`}
 // ===================== MAPA =====================
-let map;const mk={};
+let map;const mk={};let setMapStyle=()=>{};
+const _E='https://server.arcgisonline.com/ArcGIS/rest/services/';
+const MAPSTY={
+ claro:{t:'Claro',u:_E+'Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',o:{attribution:'Tiles &copy; Esri',maxZoom:16}},
+ escuro:{t:'Escuro',u:_E+'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',o:{attribution:'Tiles &copy; Esri',maxZoom:16}},
+ ruas:{t:'Ruas',u:_E+'World_Street_Map/MapServer/tile/{z}/{y}/{x}',o:{attribution:'&copy; Esri',maxZoom:19}},
+ relevo:{t:'Relevo',u:_E+'World_Topo_Map/MapServer/tile/{z}/{y}/{x}',o:{attribution:'&copy; Esri',maxZoom:19}},
+ satelite:{t:'Satélite',u:_E+'World_Imagery/MapServer/tile/{z}/{y}/{x}',o:{attribution:'&copy; Esri',maxZoom:19}},
+ osm:{t:'OpenStreetMap',u:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',o:{attribution:'&copy; OpenStreetMap',subdomains:'abc',maxZoom:19}}};
+/* pré-visualização: mosaico real de cada estilo (Portugal/Espanha, zoom 6) */
+const prevOf=d=>d.u.replace('{s}','a').replace('{z}','6').replace('{y}','24').replace('{x}','30');
+function mapStyleUI(cur){const el=document.getElementById('mapStyles');if(!el)return;
+ el.innerHTML=Object.entries(MAPSTY).map(([k,d])=>`<button type="button" data-ms="${k}" class="text-left rounded-xl overflow-hidden border-2 transition ${k===cur?'border-indigo-600 ring-2 ring-indigo-200':'border-slate-200 hover:border-indigo-300'}"><img src="${prevOf(d)}" alt="" loading="lazy" class="block w-full h-16 object-cover bg-slate-100"><span class="flex items-center justify-between px-2 py-1.5 text-[11px] font-semibold ${k===cur?'bg-indigo-600 text-white':'bg-white text-slate-700'}">${d.t}${k===cur?'<span>✓</span>':''}</span></button>`).join('')}
 function initMap(){map=L.map('map',{center:[40.2,-4.5],zoom:6,minZoom:2,maxZoom:13,zoomControl:false});L.control.zoom({position:'bottomright'}).addTo(map);
- const CARTO_KEY='';/* opcional: chave gratuita em carto.com/basemaps/apikey para usar o estilo Voyager */
- const TL=[...(CARTO_KEY?[['https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key='+CARTO_KEY,{attribution:'&copy; OpenStreetMap &copy; CARTO',maxZoom:19}]]:[]),['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles &copy; Esri',maxZoom:16}],['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{attribution:'&copy; Esri',maxZoom:19}],['https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap',subdomains:'abc',maxZoom:19}]];
- let tIx=0,tLay=null;const useTiles=()=>{if(tLay)map.removeLayer(tLay);let ok=0,bad=0;const me=tLay=L.tileLayer(TL[tIx][0],TL[tIx][1]).addTo(map);me.on('tileload',()=>{ok++});me.on('tileerror',()=>{bad++;if(me===tLay&&!ok&&bad>=4&&tIx<TL.length-1){tIx++;useTiles()}})};useTiles();
+ let tLay=null;
+ setMapStyle=k=>{const st0=MAPSTY[k]?k:'claro',d=MAPSTY[st0];if(tLay)map.removeLayer(tLay);let good=0,bad=0;const me=tLay=L.tileLayer(d.u,d.o).addTo(map);tLay.bringToBack();
+  me.on('tileload',()=>{good++});me.on('tileerror',()=>{bad++;if(me===tLay&&!good&&bad>=4&&st0!=='osm')setMapStyle(st0==='claro'?'osm':'claro')});
+  try{localStorage.setItem('map_style',st0)}catch(e){}mapStyleUI(st0)};
+ let k0='claro';try{k0=localStorage.getItem('map_style')||'claro'}catch(e){}setMapStyle(k0);
  CITIES.forEach(c=>{const m=L.circleMarker([c.lat,c.lng],{radius:c.tier===1?10:c.tier===2?7.5:5.5,fillColor:'#3b82f6',color:c.tier===1?'#0f172a':'#fff',weight:c.tier===1?2:c.tier===2?1.5:1,fillOpacity:.9}).addTo(map);
   m.bindPopup('',{maxWidth:250,minWidth:250,autoPan:false,offset:[0,-4]});
   const open=()=>{m.setPopupContent(popupHtml(c));m.openPopup();paintImg(c)};
@@ -667,6 +682,7 @@ const ZB=[['Península Ibérica',[40.2,-4.5],6],['🇵🇹 Portugal ('+cnt('pt')
 document.getElementById('zoom').innerHTML=ZB.map(([t,,],k)=>`<button data-z="${k}" class="pointer-events-auto px-2.5 py-1.5 rounded-xl bg-white/90 backdrop-blur-md hover:bg-white text-xs font-semibold shadow-xl border border-white/60 transition">${t}</button>`).join('');
 document.addEventListener('click',e=>{const b=e.target.closest('button,.item');if(!b)return;
  if(b.dataset.p){st.profile=b.dataset.p;render()}else if(b.dataset.m){st.metric=b.dataset.m;render()}
+ else if(b.dataset.ms){setMapStyle(b.dataset.ms)}
  else if(b.dataset.g){setGroup(b.dataset.g,true)}
  else if(b.dataset.z){setGroup(ZK[+b.dataset.z],true)}
  else if(b.dataset.cmp){const id=b.dataset.cmp,k=st.cmp.indexOf(id);if(k>=0)st.cmp.splice(k,1);else if(st.cmp.length<3)st.cmp.push(id);render()}
