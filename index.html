@@ -418,7 +418,7 @@ let TH=[];
 /* Zonas partilhadas: os botões da lista (PT, ES…) e os do mapa (Portugal, Espanha…) usam exatamente o mesmo estado */
 const ZK=['iber','pt','es','intl','us','ca','all'];
 const ZVIEW={iber:[[40.2,-4.5],6],pt:[[39.6,-8.1],7],es:[[40.3,-3.5],6],intl:[[49,10],4],us:[[38.5,-96],4],ca:[[53,-97],3],all:[[41,-35],3]};
-const inGroup=c=>st.group==='all'||(st.group==='iber'?(c.group==='pt'||c.group==='es'):c.group===st.group);
+const inGroup=c=>st.group==='all'||(st.group==='iber'?(c.group==='pt'||c.group==='es'):st.group==='intl'?(c.group==='pt'||c.group==='es'||c.group==='intl'):c.group===st.group);
 function zoneUI(){document.querySelectorAll('#zoom button[data-z]').forEach(x=>{const on=ZK[+x.dataset.z]===st.group;x.style.background=on?'#4f46e5':'';x.style.color=on?'#fff':''});
  document.querySelectorAll('.gb').forEach(x=>x.className='gb px-1 py-1.5 text-[10px] font-semibold rounded-lg border '+(x.dataset.g===st.group?'bg-indigo-600 text-white border-indigo-600':'border-slate-200 bg-white'))}
 function setGroup(g,fly){st.group=g;zoneUI();if(fly&&map){const v=ZVIEW[g];map.closePopup();map.flyTo(v[0],v[1],{duration:.9})}render()}
@@ -678,8 +678,8 @@ function cpAddCity(id){if(st.cmp.length<3&&!st.cmp.includes(id))st.cmp.push(id);
 // ===================== INIT =====================
 document.getElementById('nProf').textContent=PROFS.length.toLocaleString('pt-PT');document.getElementById('nCity').textContent=CITIES.length;
 const cnt=g=>CITIES.filter(c=>c.group===g).length;
-document.getElementById('groups').innerHTML=[['all','Todas'],['pt','PT ('+cnt('pt')+')'],['es','ES ('+cnt('es')+')'],['intl','Europa ('+cnt('intl')+')'],['us','EUA ('+cnt('us')+')'],['ca','CA ('+cnt('ca')+')']].map(([g,x])=>`<button data-g="${g}" class="gb px-1 py-1.5 text-[10px] font-semibold rounded-lg border border-slate-200 bg-white">${x}</button>`).join('');
-const ZB=[['Península Ibérica',[40.2,-4.5],6],['🇵🇹 Portugal ('+cnt('pt')+')',[39.6,-8.1],7],['🇪🇸 Espanha ('+cnt('es')+')',[40.3,-3.5],6],['🇪🇺 Europa ('+cnt('intl')+')',[49,10],4],['🇺🇸 EUA ('+cnt('us')+')',[38.5,-96],4],['🇨🇦 Canadá ('+cnt('ca')+')',[53,-97],3],['🌍 Mundo ('+CITIES.length+')',[41,-35],3]];
+document.getElementById('groups').innerHTML=[['all','Todas'],['pt','PT ('+cnt('pt')+')'],['es','ES ('+cnt('es')+')'],['intl','Europa ('+(cnt('pt')+cnt('es')+cnt('intl'))+')'],['us','EUA ('+cnt('us')+')'],['ca','CA ('+cnt('ca')+')']].map(([g,x])=>`<button data-g="${g}" class="gb px-1 py-1.5 text-[10px] font-semibold rounded-lg border border-slate-200 bg-white">${x}</button>`).join('');
+const ZB=[['Península Ibérica',[40.2,-4.5],6],['🇵🇹 Portugal ('+cnt('pt')+')',[39.6,-8.1],7],['🇪🇸 Espanha ('+cnt('es')+')',[40.3,-3.5],6],['🇪🇺 Europa ('+(cnt('pt')+cnt('es')+cnt('intl'))+')',[49,10],4],['🇺🇸 EUA ('+cnt('us')+')',[38.5,-96],4],['🇨🇦 Canadá ('+cnt('ca')+')',[53,-97],3],['🌍 Mundo ('+CITIES.length+')',[41,-35],3]];
 document.getElementById('zoom').innerHTML=ZB.map(([t,,],k)=>`<button data-z="${k}" class="pointer-events-auto px-2.5 py-1.5 rounded-xl bg-white/90 backdrop-blur-md hover:bg-white text-xs font-semibold shadow-xl border border-white/60 transition">${t}</button>`).join('');
 document.addEventListener('click',e=>{const b=e.target.closest('button,.item');if(!b)return;
  if(b.dataset.p){st.profile=b.dataset.p;render()}else if(b.dataset.m){st.metric=b.dataset.m;render()}
