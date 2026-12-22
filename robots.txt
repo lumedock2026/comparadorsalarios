@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-
 Sitemap: https://comparadorsalarios.pt/sitemap.xml
