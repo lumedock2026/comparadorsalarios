@@ -630,7 +630,7 @@ const PERM={hour:12/2080,day:12/260,week:12/52,month:1,year:12},UN={hour:'hora',
 const curOf=c=>CURC[c.country]||'EUR',unit=c=>st.cur==='LOCAL'?curOf(c):st.cur;
 const nf=x=>{const d=Math.abs(x)<100?2:0;return x.toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d})};
 // v = euros por mês (np=true: valor absoluto, sem período)
-const money=(v,c,np)=>nf(v*RATES[unit(c)]*(np?1:PERM[st.per]))+' '+SYMB[unit(c)];
+const money=(v,c,np,dec)=>{const val=v*RATES[unit(c)]*(np?1:PERM[st.per]);return(dec||(!np&&(st.per==='hour'||st.per==='day'))?val.toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2}):fmt(Math.round(val)+0))+' '+SYMB[unit(c)]};
 const pays=c=>(c.group==='pt'||c.group==='es')?14:12;
 const m14f=c=>st.m14&&st.per==='month'&&pays(c)===14?12/14:1;
 const inc=(v,c)=>money(v*m14f(c),c);
@@ -646,8 +646,9 @@ function person(p,c,who){const age=ageP(who),cu=st.custom&&st.custom[who]>0?st.c
 function ageNote(c,P){const AL=[...(st.profile!=='partner'?[AG.age]:[]),...(st.profile!=='me'?[AG.age2??AG.age]:[])],g=AL.some(a=>ageGrp(a)==='jovem')?'jovem':AL.some(a=>ageGrp(a)==='idoso')?'idoso':'adulto';if(AL.every(a=>ageGrp(a)==='adulto'&&!jovemOk(a)))return '';const keep=AG.age,k2=AG.age2;AG.age=40;if(k2!=null)AG.age2=40;const r0=calc(c);AG.age=keep;AG.age2=k2;const r1=calc(c),dn=r1.net-r0.net,dc=r0.k.tot-r1.k.tot,L=[];
  if(dn>=1)L.push('+'+money(dn,c)+P+' líquido (impostos)');if(dc>=1)L.push('−'+money(dc,c)+P+' em transportes');
  return L.length?'<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900"><b>Vantagens ('+(g==='jovem'?'jovem':g==='idoso'?'idoso':'IRS Jovem')+', '+AL.join(' e ')+' anos):</b> '+L.join(' · ')+'</div>':''}
+const jvOn=()=>(st.profile!=='partner'&&jovemOk(AG.age))||(st.profile!=='me'&&jovemOk(AG.age2??AG.age));
 function syncAge(){const g=ageGrp(AG.age);document.querySelectorAll('.ab').forEach(b=>{const a=b.dataset.ag===g;b.className='ab px-2 py-1 text-[11px] font-semibold rounded-lg transition-all duration-200 '+(a?'bg-white text-indigo-700 shadow-sm':'text-slate-600')});
- const j=document.getElementById('jovem'),l=document.getElementById('lblJovem'),on=jovemOk(AG.age)||(st.profile!=='me'&&jovemOk(AG.age2??AG.age));j.style.display='';if(l)l.style.display='';j.disabled=!on;j.setAttribute('aria-disabled',String(!on));j.style.opacity=on?'':'.4';j.style.cursor=on?'':'not-allowed';j.style.pointerEvents=on?'':'none';if(l)l.style.opacity=on?'':'.4';const i=document.getElementById('ageIn');if(document.activeElement!==i)i.value=AG.age;
+ const j=document.getElementById('jovem'),l=document.getElementById('lblJovem'),on=jvOn();if(!on){st.jovem=0;j.value='0'}j.style.display='';if(l)l.style.display='';j.disabled=!on;j.setAttribute('aria-disabled',String(!on));j.style.opacity=on?'':'.4';j.style.cursor=on?'':'not-allowed';j.style.pointerEvents=on?'':'none';if(l)l.style.opacity=on?'':'.4';const i=document.getElementById('ageIn');if(document.activeElement!==i)i.value=AG.age;
  const i2=document.getElementById('ageIn2'),b2=document.getElementById('ageBox2'),pl=document.getElementById('agePill'),a2=AG.age2??AG.age;if(i2&&document.activeElement!==i2)i2.value=a2;if(b2)b2.style.display=st.profile!=='me'?'flex':'none';
  if(pl)pl.textContent=(st.profile==='partner'?a2:AG.age)+(st.profile==='couple'?' + '+a2:'')+' anos · IRS Jovem '+(on&&st.jovem>0?Math.round(st.jovem*100)+'%':'—')+' ▾';
  if(window.syncFilterBar)syncFilterBar()}
@@ -758,7 +759,7 @@ function detail(id){const c=CITIES.find(x=>x.id===id),r=calc(c),el=document.getE
  const iber=CITIES.filter(x=>x.group==='pt'||x.group==='es').map(calc),avg=iber.reduce((a,x)=>a+mval(x),0)/iber.length,d=Math.round((mval(r)-avg)/Math.abs(avg)*100),tr=TIER[c.tier];
  const people=r.ps.map((x,i)=>`<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><div class="font-semibold text-xs">${r.ps.length>1&&i?'':''} ${x.p.n}</div><div class="grid grid-cols-3 gap-1 mt-1.5 text-center text-[10px] text-slate-500"><div>Bruto${P}<b class="block text-slate-900 text-xs">${inc(x.gross/12,c)}</b></div><div>IRS+SS${P}<b class="block text-slate-900 text-xs">${inc((x.tax+x.ss)/12,c)}</b></div><div>Líquido${P}<b class="block text-indigo-700 text-xs">${inc(x.net,c)}</b></div></div></div>`).join('');
  const mx=Math.max(...Object.values(r.k.o)),bars=Object.keys(CAT).filter(k=>r.k.o[k]!=null).map(k=>`<div class="flex items-center gap-2"><span class="w-32 shrink-0">${CAT[k]}</span><div class="flex-1 h-2.5 bg-slate-200/80 rounded-full overflow-hidden"><div class="h-2.5 bg-slate-800 rounded-full" style="width:${r.k.o[k]/mx*100}%"></div></div><b class="w-20 text-right">${money(r.k.o[k],c)}</b></div>`).join('');
- const bk=BASKET.map(it=>`<div class="flex justify-between"><span>${it[0]}</span><b>${money(bp(it,c),c,1)}</b></div>`).join('');
+ const bk=BASKET.map(it=>`<div class="flex justify-between"><span>${it[0]}</span><b>${money(bp(it,c),c,1,true)}</b></div>`).join('');
  const EMPC=['Finanças e Análise','Gestão e Consultoria'];
  const emp=(st.profile!=='partner'&&c.e&&EMPC.includes(st.me.c)?`<div><b>Eu:</b> ${c.e}</div>`:'')+(st.profile!=='me'&&c.he&&EMPC.includes(st.pa.c)?`<div class="mt-1"><b>Parceiro/a:</b> ${c.he}</div>`:'');
  const full=st.cmp.length>=3&&!st.cmp.includes(id),inC=st.cmp.includes(id);
@@ -855,7 +856,7 @@ function cpBody(D){const n=D.length;
  ${cpSec('cpCostSec','Para onde vai o dinheiro','Custos mensais estimados. Toca numa categoria para a isolar.',cost,360)}
  ${cpSec('cpSimSec','E daqui a uns anos?','Poupança acumulada se guardares tudo o que sobra. Passa o dedo ou o rato no gráfico.',sim,420)}
  ${cpSec('cpFunSec','O teu salário em coisas reais','Quantas vezes o teu líquido mensal paga…',fun,480)}
- <p class="text-[10px] text-slate-500 text-center pt-2">Valores estimados, em ${SYMB[CPU()]} por mês (12 meses anualizados). Os impostos usam o IRS Jovem escolhido no mapa.</p></div>`}
+ <p class="text-[10px] text-slate-500 text-center pt-2">Valores estimados, em ${SYMB[CPU()]} por mês (12 meses anualizados). ${D.some(d=>d.c.group==='pt')?(!jvOn()?'Sem IRS Jovem (idade > 35 anos).':st.jovem>0?'Em Portugal, IRS Jovem aplicado ('+Math.round(st.jovem*100)+'%).':'Sem IRS Jovem selecionado.'):''}</p></div>`}
 
 function renderCmpPage(){const P=document.getElementById('cmpPage'),sc=P.scrollTop;cpD=cpData();const D=cpD;if(D.length<2)cp.pick=true;
  if(cp.pick){P.innerHTML=cpTop(true)+cpPicker();P.scrollTop=sc;D.forEach(d=>paintImg(d.c));return}
@@ -1139,24 +1140,27 @@ function kidsUI(){const k=SC.kids||0,L=$g('kaList');$g('kaLbl').classList.toggle
  L.innerHTML=Array.from({length:k},(_,i)=>`<label class="text-[10px] text-slate-500 font-semibold">Filho ${i+1}<input type="number" min="0" max="17" inputmode="numeric" data-ka="${i}" value="${SC.kidAges[i]??4}" class="block w-16 mt-0.5 px-2 py-1.5 text-xs border border-slate-200 rounded-xl bg-white font-normal text-slate-900"></label>`).join('')}
 $g('kaList').addEventListener('change',e=>{const i=e.target.dataset.ka;if(i==null)return;SC.kidAges[+i]=Math.min(17,Math.max(0,Math.round(+e.target.value)||0));render()});
 $g('wzDlg').addEventListener('change',e=>{const i=e.target.dataset&&e.target.dataset.wka;if(i==null)return;WZ.kidAges[+i]=Math.min(17,Math.max(0,Math.round(+e.target.value)||0))});
-function cpScen(){const o=!!cp.scOpen,pf=st.profile,k=SC.kids||0,pn={me:'Eu',partner:'Parceiro/a',couple:'Casal'},
+const ageInp=(id,v,sty)=>`<input type="number" min="18" max="85" data-sc="${id}" value="${v}" class="w-full mt-0.5 rounded-lg px-2 py-1.5 text-xs font-normal" ${sty}>`;
+function cpScen(){syncAge();const o=!!cp.scOpen,pf=st.profile,k=SC.kids||0,pn={me:'Eu',partner:'Parceiro/a',couple:'Casal'},
  L=(t,h)=>`<label class="block text-[10px] font-bold text-slate-400">${t}${h}</label>`,sty='style="color:#0f172a;background:#fff"',
  sel=(id,opts,v,i)=>`<select data-sc="${id}" ${i!=null?`data-i="${i}"`:''} class="w-full mt-0.5 rounded-lg px-2 py-1.5 text-xs font-normal" ${sty}>`+opts.map(([a,b])=>`<option value="${a}" ${String(a)===String(v)?'selected':''}>${b}</option>`).join('')+'</select>',
  prof=(q,lab,p)=>`<div class="relative col-span-2 sm:col-span-3">${L(lab,`<input data-sc-q="${q}" value="${p.n}" onfocus="this.select()" autocomplete="off" class="w-full mt-0.5 rounded-lg px-2 py-1.5 text-xs font-normal" ${sty}>`)}<div data-sc-res="${q}" class="absolute left-0 right-0 z-30 mt-0.5 rounded-lg shadow-xl overflow-hidden" style="background:#fff;color:#0f172a;max-height:220px;overflow-y:auto"></div></div>`,
- sm=scLabel()+' · '+pn[pf]+(k?' · '+k+(k>1?' filhos':' filho'):'');
+ sm=(pf==='couple'?AG.age+' + '+(AG.age2??AG.age):pf==='partner'?(AG.age2??AG.age):AG.age)+' anos'+(jvOn()&&st.jovem>0?' · IRS Jovem '+Math.round(st.jovem*100)+'%':'')+' · '+scLabel()+' · '+pn[pf]+(k?' · '+k+(k>1?' filhos':' filho'):'');
  return`<div class="max-w-3xl mx-auto px-4 pt-3"><div class="rounded-2xl bg-white/5 border border-white/10"><button type="button" data-sc-toggle aria-expanded="${o}" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-xs font-bold text-left"><span class="truncate">⚙️ Cenário · ${sm}</span><span class="shrink-0 text-slate-400">${o?'▴ Fechar':'▾ Alterar'}</span></button>`+(o?`<div class="px-3 pb-3 grid grid-cols-2 sm:grid-cols-3 gap-2 items-end">
   <div class="col-span-2 sm:col-span-3 flex gap-1 bg-white/5 p-1 rounded-xl">${['me','partner','couple'].map(m=>`<button type="button" data-sc-profile="${m}" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${pf===m?'bg-white text-slate-900':'text-slate-300'}">${pn[m]}</button>`).join('')}</div>
   ${pf!=='partner'?prof('me','Eu — profissão',st.me):''}${pf!=='me'?prof('pa','Parceiro/a — profissão',st.pa):''}
-  ${L('Idade',`<input type="number" min="18" max="70" data-sc="age" value="${AG.age}" class="w-full mt-0.5 rounded-lg px-2 py-1.5 text-xs font-normal" ${sty}>`)}
+  ${pf!=='partner'?L(pf==='couple'?'Idade (Eu)':'Idade',ageInp('age',AG.age,sty)):''}${pf!=='me'?L(pf==='couple'?'Idade (Parceiro/a)':'Idade',ageInp('age2',AG.age2??AG.age,sty)):''}
   ${L('Habitação',sel('hous',Object.entries(HOUS).map(([a,b])=>[a,b.n]),SC.hous))}${L('Mobilidade',sel('mob',Object.entries(MOBI).map(([a,b])=>[a,b.n]),SC.mob))}
-  ${L('Filhos',sel('kids',[[0,'0'],[1,'1'],[2,'2'],[3,'3+']],k))}${L('IRS Jovem',jovemOk(buyAge(pf==='couple'))?sel('jovem',Array.from($g('jovem').options,x=>[x.value,x.text]),Math.round(st.jovem*100)):`<select disabled class="w-full mt-0.5 rounded-lg px-2 py-1.5 text-xs font-normal" ${sty}><option>Só até aos 35 anos</option></select>`)}${Array.from({length:k},(_,i)=>L('Filho '+(i+1)+' — idade',`<input type="number" min="0" max="17" data-sc="kage" data-i="${i}" value="${SC.kidAges[i]??4}" class="w-full mt-0.5 rounded-lg px-2 py-1.5 text-xs font-normal" ${sty}>`)).join('')}
+  ${L('Filhos',sel('kids',[[0,'0'],[1,'1'],[2,'2'],[3,'3+']],k))}${L('IRS Jovem',jvOn()?sel('jovem',Array.from($g('jovem').options,x=>[x.value,x.text]),Math.round(st.jovem*100)):`<select data-sc="jovem" disabled aria-disabled="true" class="w-full mt-0.5 rounded-lg px-2 py-1.5 text-xs font-normal" ${sty}><option value="0">Sem IRS Jovem (> 35 anos)</option></select>`)}${Array.from({length:k},(_,i)=>L('Filho '+(i+1)+' — idade',`<input type="number" min="0" max="17" data-sc="kage" data-i="${i}" value="${SC.kidAges[i]??4}" class="w-full mt-0.5 rounded-lg px-2 py-1.5 text-xs font-normal" ${sty}>`)).join('')}
   </div>`:'')+`</div></div>`}
-function scDone(){scApply();$g('hSel').value=SC.hous;$g('mSel').value=SC.mob;$g('kSel').value=SC.kids||0;$g('ageIn').value=AG.age;render();renderCmpPage()}
+function scDone(){scApply();$g('hSel').value=SC.hous;$g('mSel').value=SC.mob;$g('kSel').value=SC.kids||0;$g('ageIn').value=AG.age;$g('ageIn2').value=AG.age2??AG.age;syncAge();$g('jovem').value=String(Math.round(st.jovem*100));render();renderCmpPage()}
 {const P=$g('cmpPage');
+ P.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.sc;if(k!=='age'&&k!=='age2')return;const v=+t.value;if(!(v>=18&&v<=85))return;
+  setTimeout(()=>{AG[k]=Math.round(v);scDone();const n=P.querySelector('[data-sc="'+k+'"]');if(n){n.focus({preventScroll:true});n.value='';n.value=v}},0)});
  P.addEventListener('click',e=>{const b=e.target.closest('[data-sc-toggle],[data-sc-profile],[data-sc-pick]');if(!b)return;const d=b.dataset;
   if('scToggle' in d){cp.scOpen=!cp.scOpen;renderCmpPage()}else if(d.scProfile){st.profile=d.scProfile;scDone()}else if(d.scPick){const[q,i]=d.scPick.split(':'),k=q==='me'?'me':'pa';st[k]=PROFS[+i];$g(k==='me'?'inMe':'inPa').value=st[k].n;scDone()}});
  P.addEventListener('change',e=>{const d=e.target.dataset;if(!d||!d.sc)return;const v=e.target.value;
-  if(d.sc==='jovem'){st.jovem=+v/100;$g('jovem').value=v}else if(d.sc==='hous')SC.hous=v;else if(d.sc==='mob')SC.mob=v;else if(d.sc==='kids')SC.kids=+v;else if(d.sc==='kage')SC.kidAges[+d.i]=Math.min(17,Math.max(0,Math.round(+v)||0));else if(d.sc==='age')AG.age=Math.min(70,Math.max(18,Math.round(+v)||25));scDone()});
+  if(d.sc==='jovem'){st.jovem=+v/100;$g('jovem').value=v}else if(d.sc==='hous')SC.hous=v;else if(d.sc==='mob')SC.mob=v;else if(d.sc==='kids')SC.kids=+v;else if(d.sc==='kage')SC.kidAges[+d.i]=Math.min(17,Math.max(0,Math.round(+v)||0));else if(d.sc==='age'||d.sc==='age2')AG[d.sc]=Math.min(85,Math.max(18,Math.round(+v)||25));scDone()});
  P.addEventListener('input',e=>{const q=e.target.dataset&&e.target.dataset.scQ;if(!q)return;const w=norm(e.target.value).split(/\s+/).filter(Boolean),m=w.length?PROFS.filter(p=>w.every(x=>p.k.includes(x))).slice(0,8):[];
   P.querySelector('[data-sc-res="'+q+'"]').innerHTML=m.map(p=>`<button type="button" data-sc-pick="${q}:${p.i}" class="block w-full text-left px-2 py-1.5 text-[11px] hover:bg-slate-100">${p.n}</button>`).join('')})}
 $g('cmpPage').addEventListener('change',e=>{if(e.target.matches('[data-wz-term]')){SC.term=e.target.value;SC.mode='buy';scApply();render();renderCmpPage()}if(e.target.matches('[data-wz-cash]')){SC.cash=Math.max(0,Math.round(+e.target.value)||0);scApply();render();renderCmpPage()}});
