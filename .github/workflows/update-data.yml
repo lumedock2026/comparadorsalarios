@@ -3,8 +3,14 @@ on:
   schedule:
     - cron: '0 6 * * 1'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['index.html', 'data.json', 'scripts/**']
 permissions:
   contents: write
+  pages: write
+concurrency:
+  group: atualizar-dados
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -13,13 +19,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: node scripts/update_data.mjs
-      - name: Guardar alterações
+      - run: node scripts/update_data.mjs | tee /tmp/dados.log
+      - run: python3 scripts/check_data.py
+      - run: pip install playwright && python3 -m playwright install --with-deps chromium
+      - name: Testar o site e gerar as páginas
+        run: python3 scripts/build_pages.py
+      - name: Publicar alterações
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if ! git diff --quiet data.json; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data.json
-            git commit -m "chore: atualização automática de dados ($(date -u +%Y-%m-%d))"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json cidade comparar rankings metodologia faq quiz sitemap.xml robots.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: atualização automática ($(date -u +%Y-%m-%d))"
+            git pull --rebase
             git push
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || true
           fi
+      - name: Avisar se alguma fonte falhou
+        run: |
+          grep -qE 'falharam\): (nenhum|FRED)$' /tmp/dados.log
