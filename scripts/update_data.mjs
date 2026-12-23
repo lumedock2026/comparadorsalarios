@@ -8,8 +8,8 @@ let data = {};
 try { data = JSON.parse(await readFile(FILE, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') throw e; }
 for (const k of ['rates','mortgageRates','minGross','fuel','meta','sources']) data[k] ??= {};
 const done = {}, failed = [];
-const get = async (url, accept = 'application/json') => {
-  const r = await fetch(url, { signal: AbortSignal.timeout(12000), headers: { 'User-Agent': 'comparadorsalarios.pt-bot/1.0', Accept: accept } });
+const get = async (url, accept = 'application/json', ms = 12000) => {
+  const r = await fetch(url, { signal: AbortSignal.timeout(ms), headers: { 'User-Agent': 'comparadorsalarios.pt-bot/1.0', Accept: accept } });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return accept === 'application/json' ? r.json() : r.text();
 };
@@ -29,14 +29,19 @@ const jobs = {
   async BCE() {
     const url = `https://data-api.ecb.europa.eu/service/data/MIR/M.${Object.keys(NAMES).join('+')}.B.A2C.A.R.A.2250.EUR.N?lastNObservations=1&format=csvdata`;
     let text;
-    for (let i = 1; !text; i++) {
-      try { text = await get(url, 'text/csv'); }
-      catch (e) { if (i === 3) throw e; await new Promise(r => setTimeout(r, i * 5000)); }
+    try { text = await get(url, 'text/csv', 60000); }
+    catch (e) {
+      // são dados mensais: só é alerta se não houver resposta há mais de 45 dias
+      const last = data.meta.bceOk ?? '2026-12-22';
+      console.error('BCE sem resposta (' + e.message + '); último sucesso: ' + last);
+      if (Date.now() - Date.parse(last) > 45 * 864e5) throw e;
+      return;
     }
     const [head, ...rows] = csv(text);
     const before = done.mortgageRates || 0;
     for (const row of rows) set('mortgageRates', NAMES[row[head.indexOf('REF_AREA')]], +(row[head.indexOf('OBS_VALUE')] / 100).toFixed(4), 0.005, 0.25);
     if ((done.mortgageRates || 0) === before) throw new Error('sem dados');
+    data.meta.bceOk = new Date().toISOString().slice(0, 10);
   },
   async FRED() {
     const rows = csv(await get('https://fred.stlouisfed.org/graph/fredgraph.csv?id=MORTGAGE30US', 'text/csv'));
