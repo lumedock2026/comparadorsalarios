@@ -14,7 +14,7 @@ const get = async (url, accept = 'application/json') => {
   return accept === 'application/json' ? r.json() : r.text();
 };
 const set = (group, key, v, min, max) => {
-  if (!Number.isFinite(v) || v < min || v > max) return;
+  if (!key || !Number.isFinite(v) || v < min || v > max) return;
   data[group][key] = v; done[group] = (done[group] || 0) + 1;
 };
 const csv = t => t.trim().split(/\r?\n/).map(l => l.match(/("[^"]*"|[^,]*)(,|$)/g).map(c => c.replace(/,$/, '').replace(/^"|"$/g, '')));
@@ -26,10 +26,18 @@ const jobs = {
     const all = Object.assign({}, ...res.map(r => r.value?.rates));
     for (const c of CUR) set('rates', c, all[c], 1e-9, 1e9);
   },
-  ...Object.fromEntries(Object.entries(NAMES).map(([cc, name]) => ['BCE ' + cc, async () => {
-    const [head, row] = csv(await get(`https://data-api.ecb.europa.eu/service/data/MIR/M.${cc}.B.A2C.A.R.A.2250.EUR.N?lastNObservations=1&format=csvdata`, 'text/csv'));
-    set('mortgageRates', name, +(row[head.indexOf('OBS_VALUE')] / 100).toFixed(4), 0.005, 0.25);
-  }])),
+  async BCE() {
+    const url = `https://data-api.ecb.europa.eu/service/data/MIR/M.${Object.keys(NAMES).join('+')}.B.A2C.A.R.A.2250.EUR.N?lastNObservations=1&format=csvdata`;
+    let text;
+    for (let i = 1; !text; i++) {
+      try { text = await get(url, 'text/csv'); }
+      catch (e) { if (i === 3) throw e; await new Promise(r => setTimeout(r, i * 5000)); }
+    }
+    const [head, ...rows] = csv(text);
+    const before = done.mortgageRates || 0;
+    for (const row of rows) set('mortgageRates', NAMES[row[head.indexOf('REF_AREA')]], +(row[head.indexOf('OBS_VALUE')] / 100).toFixed(4), 0.005, 0.25);
+    if ((done.mortgageRates || 0) === before) throw new Error('sem dados');
+  },
   async FRED() {
     const rows = csv(await get('https://fred.stlouisfed.org/graph/fredgraph.csv?id=MORTGAGE30US', 'text/csv'));
     const last = rows.slice(1).reverse().find(r => r[1] && Number.isFinite(+r[1]));
