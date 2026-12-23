@@ -1395,14 +1395,14 @@ async function poster(P,o){
  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),HF='"IBM Plex Sans","DM Sans",sans-serif',BF='"DM Sans",Arial,sans-serif';
  const T=(t,px,py,size,col,f,max,al)=>{x.textAlign=al||'left';x.fillStyle=col;do x.font='700 '+size+'px '+f;while(max&&x.measureText(t).width>max&&--size>14);x.fillText(t,px,py);return x.measureText(t).width};
  const load=async c=>{const u=await cityImg(c).catch(()=>null);if(!u)return null;const get=s=>new Promise(res=>{const im=new Image(),to=setTimeout(()=>res(null),6000);im.crossOrigin='anonymous';im.onload=()=>{clearTimeout(to);res(im)};im.onerror=()=>{clearTimeout(to);res(null)};im.src=s});return await get(u.replace(/\/\d+px-/,'/1280px-'))||get(u)};
- const imgs=await Promise.all(P.map(p=>load(p.c))),ph=H/P.length;
- P.forEach((p,i)=>{const y=i*ph,im=imgs[i];x.save();x.beginPath();x.rect(0,y,W,ph);x.clip();
+ const imgs=await Promise.all(P.map(p=>load(p.c))),top=306,ph=(H-top-68)/P.length;
+ P.forEach((p,i)=>{const y=top+i*ph,im=imgs[i];x.save();x.beginPath();x.rect(0,y,W,ph);x.clip();
   if(im){const k=Math.max(W/im.width,ph/im.height);x.filter='saturate(1.15) contrast(1.05)';x.drawImage(im,(W-im.width*k)/2,y+(ph-im.height*k)/2,im.width*k,im.height*k);x.filter='none'}else{x.fillStyle=['#0f766e','#9a3412','#1e3a8a','#6b21a8'][i];x.fillRect(0,y,W,ph)}
-  const g=x.createLinearGradient(0,y,0,y+ph);g.addColorStop(0,'rgba(11,16,32,'+(i?.1:.6)+')');g.addColorStop(.5,'rgba(11,16,32,.08)');g.addColorStop(1,'rgba(11,16,32,.93)');x.fillStyle=g;x.fillRect(0,y,W,ph);
-  x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=18;const b=y+ph-(i===P.length-1?96:28),sm=P.length>2;
+  const g=x.createLinearGradient(0,y,0,y+ph);g.addColorStop(0,'rgba(11,16,32,'+0.05+')');g.addColorStop(.5,'rgba(11,16,32,.08)');g.addColorStop(1,'rgba(11,16,32,.93)');x.fillStyle=g;x.fillRect(0,y,W,ph);
+  x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=18;const b=y+ph-28,sm=P.length>2;
   T(p.c.name,48,b-58,sm?58:96,'#fff',HF,560);T(p.line,50,b-12,27,'#fff',BF,600);
   T(p.big,1032,b-44,sm?84:150,/^[-−]/.test(p.big)?'#fb7185':i?'#fff':'#34d399',HF,420,'right');T(p.label,1032,b-6,30,'#fff',BF,420,'right');if(!i&&P.length>1){x.shadowBlur=0;x.font='700 '+(sm?58:96)+'px "IBM Plex Sans","DM Sans",sans-serif';const px=48+Math.min(560,x.measureText(p.c.name).width)+22,py=b-(sm?98:124);x.fillStyle='#10b981';x.fillRect(px,py,226,38);T('🏆 VENCEDORA',px+14,py+27,24,'#04130d',BF)}x.restore()});
- const hg=x.createLinearGradient(0,0,W,300);hg.addColorStop(0,'rgba(11,16,32,.95)');hg.addColorStop(1,'rgba(76,29,149,.82)');x.fillStyle=hg;x.fillRect(0,0,W,306);
+ const hg=x.createLinearGradient(0,0,W,300);hg.addColorStop(0,'#0b1020');hg.addColorStop(1,'#3b1d7a');x.fillStyle=hg;x.fillRect(0,0,W,306);
  T(o.l1,48,110,70,'#fff',HF,984);T(o.l2,48,200,70,'#34d399',HF,984);
  x.shadowColor='rgba(0,0,0,.7)';x.shadowBlur=8;T(o.sub,48,284,25,'#fff',BF,984);x.shadowBlur=0;
  x.fillStyle='#0b1020';x.fillRect(0,H-68,W,68);const fg=x.createLinearGradient(0,0,W,0);fg.addColorStop(0,'#6366f1');fg.addColorStop(1,'#ec4899');x.fillStyle=fg;x.fillRect(0,H-68,W,4);T('comparadorsalarios.pt',48,H-20,38,'#fff',HF);T('faz a tua comparação',1032,H-24,26,'#a5b4fc',BF,400,'right');
