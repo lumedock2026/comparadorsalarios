@@ -1,0 +1,48 @@
+name: Gerar vídeo TikTok
+
+on:
+  workflow_dispatch:
+    inputs:
+      voice:
+        description: 'Voz PT-PT'
+        required: false
+        default: 'pt-PT-DuarteNeural'
+        type: choice
+        options:
+          - pt-PT-DuarteNeural
+          - pt-PT-RaquelNeural
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar FFmpeg, fontes e edge-tts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-liberation
+          pip install edge-tts
+
+      - name: Instalar Playwright e Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Gerar vídeo vertical (1080x1920)
+        run: node scripts/make_tiktok.mjs --voice "${{ inputs.voice || 'pt-PT-DuarteNeural' }}"
+
+      - name: Disponibilizar MP4 para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-tiktok-2027
+          path: video_tiktok_2027.mp4
+          retention-days: 7
