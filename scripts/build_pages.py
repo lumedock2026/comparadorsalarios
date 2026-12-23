@@ -14,7 +14,7 @@ with sync_playwright() as p:
     print(g.evaluate('[st.profile,SC.mode]'))
     D=g.evaluate('CITIES.map(c=>{const r=calc(c);return{id:c.id,n:c.name,p:c.country,g:Math.round(r.gross),l:Math.round(r.net),s:Math.round(r.sav),r:Math.round(c.rentT1)}})')
     assert not E, 'Erros de JavaScript: '+str(E)
-    assert len(D)==368, f'Esperadas 368 cidades, há {len(D)}'
+    assert len(D)==400, f'Esperadas 400 cidades, há {len(D)}'
     br.close()
 slug=lambda t:re.sub(r'[^a-z0-9]+','-',unicodedata.normalize('NFKD',t).encode('ascii','ignore').decode().lower()).strip('-')
 grp=collections.defaultdict(list)
@@ -40,7 +40,7 @@ for d in D:
 for x,y in [('lisboa','madrid'),('lisboa','zurique'),('porto','lisboa'),('singapura','dubai')]:
     A,B=by[x],by[y]
     page(f'/comparar/{x}-vs-{y}/',f'{A["n"]} vs {B["n"]}: salário líquido e poupança',f'{A["n"]}: poupança {eur(A["s"])}/mês. {B["n"]}: {eur(B["s"])}/mês.',block(A)+block(B)+note+f'<p><a href="/?c={A["id"]},{B["id"]}">Abrir a comparação interativa</a></p>')
-page('/rankings/','Salários e poupança por cidade','As 368 cidades ordenadas pela poupança mensal estimada.',note+'<ol>'+''.join(f'<li><a href="/cidade/{d["k"]}/">{html.escape(d["n"])}</a>: líquido {d.get("e","")}{eur(d["l"])}, poupança {d.get("e","")}{eur(d["s"])} por mês</li>' for d in sorted(D,key=lambda d:-d['s']))+'</ol><p><a href="/comparar/lisboa-vs-madrid/">Lisboa vs Madrid</a> · <a href="/comparar/lisboa-vs-zurique/">Lisboa vs Zurique</a> · <a href="/comparar/porto-vs-lisboa/">Porto vs Lisboa</a> · <a href="/comparar/singapura-vs-dubai/">Singapura vs Dubai</a></p>')
+page('/rankings/','Salários e poupança por cidade','As 400 cidades ordenadas pela poupança mensal estimada.',note+'<ol>'+''.join(f'<li><a href="/cidade/{d["k"]}/">{html.escape(d["n"])}</a>: líquido {d.get("e","")}{eur(d["l"])}, poupança {d.get("e","")}{eur(d["s"])} por mês</li>' for d in sorted(D,key=lambda d:-d['s']))+'</ol><p><a href="/comparar/lisboa-vs-madrid/">Lisboa vs Madrid</a> · <a href="/comparar/lisboa-vs-zurique/">Lisboa vs Zurique</a> · <a href="/comparar/porto-vs-lisboa/">Porto vs Lisboa</a> · <a href="/comparar/singapura-vs-dubai/">Singapura vs Dubai</a></p>')
 for path,to,t in [('/metodologia/','/#metodologia','Metodologia'),('/faq/','/#faq','Perguntas frequentes'),('/quiz/','/','Cidade Ideal')]:
     page(path,t,t+' · Comparador Salários',f'<p><a href="{to}">Continuar para o comparador</a></p>',f'<meta http-equiv="refresh" content="0;url={to}">'); urls.remove(path)
 open(O+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://comparadorsalarios.pt{u}</loc></url>' for u in urls)+'</urlset>')
