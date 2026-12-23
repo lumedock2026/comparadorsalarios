@@ -38,13 +38,13 @@ const SCENES = [
   },
   {
     id: 2,
-    name: '+50 terras do interior',
-    text: 'Muita gente pediu e agora já tens [[95|noventa e cinco]] localidades em Portugal — entraram [[50|cinquenta]] novas terras do interior, de Chaves e Mirandela ao Fundão, Tomar ou Elvas, com as rendas reais do INE.',
+    name: '132 localidades em Portugal',
+    text: 'Muita gente pediu e agora já tens [[132|cento e trinta e duas]] localidades em Portugal — entraram dezenas de novas terras do interior e de todo o país, de Chaves e Mirandela ao Fundão, Tomar ou Sines, com as rendas reais do INE.',
   },
   {
     id: 3,
-    name: '363 cidades no mundo',
-    text: 'Mas a maior novidade foi sair da Europa e dos Estados Unidos. O simulador já tem [[363|trezentas e sessenta e três]] cidades, incluindo o Dubai, Singapura, Tóquio, Austrália e América do Sul.',
+    name: '400 cidades no mundo',
+    text: 'Mas a maior novidade foi sair da Europa e dos Estados Unidos. O simulador já tem [[400|quatrocentas]] cidades, incluindo o Dubai, Singapura, Tóquio, Austrália e América do Sul.',
   },
   {
     id: 4,
