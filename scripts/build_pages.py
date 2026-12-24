@@ -1,3 +1,4 @@
+import datetime,json
 import re,os,json,html,unicodedata,collections,shutil
 from playwright.sync_api import sync_playwright
 import threading,functools,http.server
@@ -12,7 +13,7 @@ with sync_playwright() as p:
     br=p.chromium.launch(); g=br.new_page(); E=[]; g.on('pageerror',lambda e:E.append(str(e)))
     g.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); g.wait_for_timeout(8000)
     print(g.evaluate('[st.profile,SC.mode]'))
-    D=g.evaluate('CITIES.map(c=>{const r=calc(c);return{id:c.id,n:c.name,p:c.country,g:Math.round(r.gross),l:Math.round(r.net),s:Math.round(r.sav),r:Math.round(c.rentT1)}})')
+    D=g.evaluate('CITIES.map(c=>{const r=calc(c);return{id:c.id,n:c.name,p:c.country,g:Math.round(r.gross),l:Math.round(r.net),s:Math.round(r.sav),r:Math.round(c.rentT1),rg:c.region,gr:c.group}})')
     assert not E, 'Erros de JavaScript: '+str(E)
     assert len(D)==400, f'Esperadas 400 cidades, há {len(D)}'
     br.close()
@@ -28,8 +29,12 @@ for d in D:
 eur=lambda v:f'{v:,}'.replace(',',' ').replace('-','−')+' €'
 urls=['/']
 def page(path,title,desc,body,extra=''):
-    os.makedirs(O+path,exist_ok=True); t=html.escape(title); ds=html.escape(desc)
-    open(O+path+'index.html','w',encoding='utf-8').write(f'<!doctype html><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t}</title><meta name="description" content="{ds}"><link rel="canonical" href="https://comparadorsalarios.pt{path}"><meta property="og:title" content="{t}"><meta property="og:description" content="{ds}">{og(path)}{extra}<style>body{{font:17px/1.6 system-ui;background:#0b1230;color:#eef;max-width:680px;margin:auto;padding:24px}}a{{color:#a5b4fc}}</style><a href="/">comparadorsalarios.pt</a><h1>{t}</h1>{body}</html>')
+    os.makedirs(O+path,exist_ok=True)
+    parts=[('/','Início')]+([(f'/{path.split("/")[1]}/',{'cidade':'Cidades','comparar':'Comparações'}.get(path.split('/')[1],title))] if path.count('/')>2 else [])+[(path,title)]
+    extra+='<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':i+1,'name':n,'item':'https://comparadorsalarios.pt'+u} for i,(u,n) in enumerate(parts)]},ensure_ascii=False)+'</script>'
+    body='<nav>'+' › '.join(f'<a href="{u}">{html.escape(n)}</a>' for u,n in parts[:-1])+'</nav>'+body
+    t=html.escape(title); ds=html.escape(desc)
+    open(O+path+'index.html','w',encoding='utf-8').write(f'<!doctype html><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t} | Comparador Salários</title><meta name="description" content="{ds}"><link rel="canonical" href="https://comparadorsalarios.pt{path}"><meta property="og:title" content="{t}"><meta property="og:description" content="{ds}">{og(path)}{extra}<style>body{{font:17px/1.6 system-ui;background:#0b1230;color:#eef;max-width:680px;margin:auto;padding:24px}}a{{color:#a5b4fc}}</style><a href="/">comparadorsalarios.pt</a><h1>{t}</h1>{body}</html>')
     urls.append(path)
 note='<p><small>Cenário: 24 anos, IRS Jovem 50% (só em Portugal), T1 arrendado, transportes públicos. Líquido, renda e poupança são mensais; o bruto é anual. Valores estimados.</small></p>'
 ART={'pt-porto': 'o', 'pt-funchal': 'o', 'pt-fundao': 'o', 'pt-sabugal': 'o', 'pt-entroncamento': 'o', 'pt-satao': 'o', 'pt-regua': 'o', 'pt-marco-de-canaveses': 'o', 'pt-cartaxo': 'o', 'pt-barreiro': 'o', 'pt-montijo': 'o', 'pt-seixal': 'o', 'pt-guarda': 'a', 'pt-amadora': 'a', 'pt-figueira': 'a', 'pt-covilha': 'a', 'pt-serta': 'a', 'pt-lousa': 'a', 'pt-marinha-grande': 'a', 'pt-nazare': 'a', 'pt-horta': 'a', 'pt-trofa': 'a', 'pt-maia': 'a', 'pt-povoa-de-varzim': 'a', 'pt-moita': 'a', 'pt-caldas': 'as', 'sa-rio': 'o', 'me-dubai': 'o', 'intl-luxemburgo': 'o', 'es-corunha': 'a', 'intl-haia': 'a', 'ca-quebec': 'a'}
@@ -37,15 +42,28 @@ def em(d):return {'o':'no','a':'na','as':'nas'}.get(ART.get(d['id']),'em')+' '+(
 def block(d):
     e=d.get('e',''); w='<p><small>≈ Aproximação: há outra cidade com o mesmo salário na base de dados.</small></p>' if e else ''
     return f'<h2>{html.escape(d["n"])}, {html.escape(d["p"])}</h2><ul><li>Salário bruto <b>anual</b>: {e}{eur(d["g"])}</li><li>Salário líquido mensal: {e}{eur(d["l"])}</li><li>Renda T1 por mês: {eur(d["r"])}</li><li>Poupança por mês: <b>{e}{eur(d["s"])}</b></li></ul>{w}'
+L=lambda u,t:f'<a href="{u}">{html.escape(t)}</a>'
+CU=lambda d:f'/cidade/{d["k"]}/'
+UL=lambda x:'<ul>'+''.join(f'<li>{i}</li>' for i in x)+'</ul>'
+PAIRS=[(by[x],by[y]) for x,y in [('lisboa','madrid'),('lisboa','zurique'),('porto','lisboa'),('singapura','dubai'),('lisboa','guarda'),('lisboa','fundao'),('porto','chaves'),('lisboa','braga'),('porto','viseu'),('lisboa','castelo-branco'),('lisboa','evora'),('porto','guarda')]]
+CP=lambda A,B:L(f'/comparar/{A["k"]}-vs-{B["k"]}/',f'{A["n"]} vs {B["n"]}')
+HUB=L('/cidade/','Todas as cidades')+' · '+L('/rankings/','Rankings')+' · '+L('/comparar/','Comparações')
 for d in D:
-    page(f'/cidade/{d["k"]}/',f'Salário líquido {em(d)}: {d.get("e","")}{eur(d["l"])}/mês, poupança {eur(d["s"])}',f'Salário, renda e poupança mensal estimada {em(d)}, {d["p"]}.',block(d)+note+f'<p><a href="/?s={d["id"]}">Abrir {html.escape(d["n"])} no comparador</a></p>')
-for x,y in [('lisboa','madrid'),('lisboa','zurique'),('porto','lisboa'),('singapura','dubai')]:
-    A,B=by[x],by[y]
-    page(f'/comparar/{x}-vs-{y}/',f'{A["n"]} vs {B["n"]}: salário líquido e poupança',f'{A["n"]}: poupança {eur(A["s"])}/mês. {B["n"]}: {eur(B["s"])}/mês.',block(A)+block(B)+note+f'<p><a href="/?c={A["id"]},{B["id"]}">Abrir a comparação interativa</a></p>')
-page('/rankings/','Salários e poupança por cidade','As 400 cidades ordenadas pela poupança mensal estimada.',note+'<ol>'+''.join(f'<li><a href="/cidade/{d["k"]}/">{html.escape(d["n"])}</a>: líquido {d.get("e","")}{eur(d["l"])}, poupança {d.get("e","")}{eur(d["s"])} por mês</li>' for d in sorted(D,key=lambda d:-d['s']))+'</ol><p><a href="/comparar/lisboa-vs-madrid/">Lisboa vs Madrid</a> · <a href="/comparar/lisboa-vs-zurique/">Lisboa vs Zurique</a> · <a href="/comparar/porto-vs-lisboa/">Porto vs Lisboa</a> · <a href="/comparar/singapura-vs-dubai/">Singapura vs Dubai</a></p>')
+    near=sorted((x for x in D if x is not d and x['p']==d['p']),key=lambda x:(x['rg']!=d['rg'],abs(x['l']-d['l'])))[:5]
+    cps=[CP(A,B) for A,B in PAIRS if d in (A,B)]
+    page(CU(d),f'Salário Líquido e Custo de Vida {em(d)} (2027) — Renda e Poupança',f'Salário líquido, renda e poupança mensal estimada {em(d)} com o OE 2027. Compara com 400 cidades.',block(d)+note+f'<p>{L("/?s="+d["id"],"Abrir no comparador")}</p>'+('<h2>Cidades relacionadas</h2>'+UL(L(CU(x),x['n']) for x in near) if near else '')+(UL(cps) if cps else '')+f'<p>{HUB}</p>')
+def grupo(d):return d['p']+(' — '+d['rg'] if d['p']=='Portugal' else '')
+G=collections.defaultdict(list)
+for d in D:G[grupo(d)].append(d)
+page('/cidade/','Salário líquido e custo de vida em 400 cidades','400 cidades, 132 localidades em Portugal, com salário líquido, renda e poupança (OE 2027).',''.join(f'<h2>{html.escape(k)}</h2>'+UL(L(CU(d),d['n']) for d in sorted(v,key=lambda d:d['n'])) for k,v in sorted(G.items(),key=lambda kv:(not kv[0].startswith('Portugal'),kv[0])))+f'<p>{HUB}</p>')
+for A,B in PAIRS:
+    page(f'/comparar/{A["k"]}-vs-{B["k"]}/',f'{A["n"]} vs {B["n"]}: Onde Sobra Mais Dinheiro em 2027?',f'Poupança mensal: {A["n"]} {eur(A["s"])}, {B["n"]} {eur(B["s"])}. Salário líquido e renda (OE 2027).',block(A)+block(B)+note+f'<p>{L("/?c="+A["id"]+","+B["id"],"Abrir a comparação interativa")} · {L(CU(A),A["n"])} · {L(CU(B),B["n"])}</p><p>{HUB}</p>')
+page('/comparar/','Comparações de salário e poupança entre cidades','Comparações populares, incluindo litoral e interior de Portugal.',UL(CP(A,B) for A,B in PAIRS)+f'<p>{HUB}</p>')
+rank=lambda x:'<ol>'+''.join(f'<li>{L(CU(d),d["n"])}: líquido {d.get("e","")}{eur(d["l"])}, poupança {d.get("e","")}{eur(d["s"])} por mês</li>' for d in sorted(x,key=lambda d:-d['s']))+'</ol>'
+page('/rankings/','Onde Sobra Mais Dinheiro em Portugal (2027) — 132 Localidades','Ranking de poupança mensal em 132 localidades portuguesas e 400 cidades (OE 2027).',note+rank([d for d in D if d['gr']=='pt'])+'<h2>Todas as 400 cidades</h2>'+rank(D)+UL(CP(A,B) for A,B in PAIRS)+f'<p>{HUB}</p>')
 for path,to,t in [('/metodologia/','/#metodologia','Metodologia'),('/faq/','/#faq','Perguntas frequentes'),('/quiz/','/','Cidade Ideal')]:
     page(path,t,t+' · Comparador Salários',f'<p><a href="{to}">Continuar para o comparador</a></p>',f'<meta http-equiv="refresh" content="0;url={to}">'); urls.remove(path)
-open(O+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://comparadorsalarios.pt{u}</loc></url>' for u in urls)+'</urlset>')
+open(O+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://comparadorsalarios.pt{u}</loc><lastmod>{datetime.date.today()}</lastmod></url>' for u in dict.fromkeys(urls))+'</urlset>')
 open(O+'/robots.txt','w').write('User-agent: *\nAllow: /\nSitemap: https://comparadorsalarios.pt/sitemap.xml\n')
 bad=set()
 for r,_,f in os.walk(O):
