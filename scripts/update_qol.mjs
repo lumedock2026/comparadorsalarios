@@ -1,0 +1,72 @@
+import { readFile, writeFile } from 'node:fs/promises';
+const root = new URL('../', import.meta.url), J = async p => JSON.parse(await readFile(new URL(p, root), 'utf8'));
+const cities = await J('scripts/cities.json'), data = await J('data.json');
+const old = data.qol ?? {}, KEYS = ['saf','hlth','edu','mob','air','grn','cli','ent','time'];
+const W = { saf:16, hlth:14, edu:8, mob:12, air:9, grn:8, cli:8, ent:17, time:8 };
+const F = {}, src = {}, sleep = ms => new Promise(r => setTimeout(r, ms));
+const clamp = v => Math.round(Math.min(99, Math.max(15, v)) * 10) / 10;
+for (const c of cities) F[c.id] = Object.fromEntries(KEYS.map((k, i) => [k, old[c.id]?.[i + 1] ?? null]));
+async function get(url, opt = {}, text) {
+  for (let i = 1; ; i++) try {
+    const r = await fetch(url, { ...opt, signal: AbortSignal.timeout(60000), headers: { 'User-Agent': 'comparadorsalarios.pt-bot/1.0', ...opt.headers } });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return text ? r.text() : r.json();
+  } catch (e) { if (i === 3) throw e; await sleep(i * 8000); }
+}
+const run = async (name, fn) => { try { await fn(); src[name] = new Date().toISOString().slice(0, 10); } catch (e) { console.log('QoL: falhou', name, e.message); } };
+const chunks = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
+const coords = l => `latitude=${l.map(c => c.lat)}&longitude=${l.map(c => c.lng)}`;
+const mean = a => { const v = a.filter(Number.isFinite); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+await run('air', async () => {
+  for (const l of chunks(cities, 40)) {
+    const j = [await get(`https://air-quality-api.open-meteo.com/v1/air-quality?${coords(l)}&hourly=pm2_5&past_days=92&forecast_days=0`)].flat();
+    l.forEach((c, i) => { const p = mean(j[i]?.hourly?.pm2_5 ?? []); if (p != null) F[c.id].air = clamp(100 * Math.exp(-0.033 * Math.max(0, p - 3.5))); });
+    await sleep(3000);
+  }
+});
+// clima: um ano de reanálise; só as cidades em falta, para respeitar os limites gratuitos
+await run('cli', async () => {
+  const y = new Date().getFullYear() - 1;
+  for (const l of chunks(cities.filter(c => F[c.id].cli == null), 10)) {
+    const j = [await get(`https://archive-api.open-meteo.com/v1/archive?${coords(l)}&start_date=${y}-01-01&end_date=${y}-12-31&daily=temperature_2m_mean`)].flat();
+    l.forEach((c, i) => { const d = mean((j[i]?.daily?.temperature_2m_mean ?? []).map(t => t == null ? NaN : Math.abs(t - 18.3))); if (d != null) F[c.id].cli = clamp(100 - 6 * d); });
+    await sleep(8000);
+  }
+});
+const ISO = { Portugal:'PRT',Espanha:'ESP','França':'FRA',Alemanha:'DEU','Países Baixos':'NLD','Bélgica':'BEL',Luxemburgo:'LUX',Irlanda:'IRL','Reino Unido':'GBR','Suíça':'CHE','Itália':'ITA','Áustria':'AUT',Dinamarca:'DNK','Suécia':'SWE',Noruega:'NOR','Finlândia':'FIN','Islândia':'ISL','Eslovénia':'SVN','Lituânia':'LTU','Polónia':'POL',Chipre:'CYP','Grécia':'GRC','Croácia':'HRV',Malta:'MLT','Estónia':'EST','Chéquia':'CZE','Eslováquia':'SVK',Hungria:'HUN','Roménia':'ROU','Letónia':'LVA','Bulgária':'BGR',EUA:'USA','Canadá':'CAN','Emirados Árabes Unidos':'ARE',Qatar:'QAT','Arábia Saudita':'SAU',Bahrein:'BHR','Omã':'OMN',Brasil:'BRA',Argentina:'ARG',Chile:'CHL',Uruguai:'URY','Colômbia':'COL',Peru:'PER','Japão':'JPN','Coreia do Sul':'KOR',Singapura:'SGP','Hong Kong':'HKG','Tailândia':'THA','Malásia':'MYS','Austrália':'AUS','Nova Zelândia':'NZL' };
+async function wb(id) {
+  const [, rows] = await get(`https://api.worldbank.org/v2/country/${Object.values(ISO).join(';')}/indicator/${id}?format=json&mrnev=1&per_page=300`);
+  return Object.fromEntries(rows.filter(r => Number.isFinite(r.value)).map(r => [r.countryiso3code, r.value]));
+}
+const set = (k, fn) => cities.forEach(c => { const v = fn(ISO[c.country]); if (Number.isFinite(v)) F[c.id][k] = clamp(v); });
+await run('saf', async () => { const h = await wb('VC.IHR.PSRC.P5'); set('saf', i => 99 - 28 * Math.log((h[i] ?? NaN) + 0.5) + 28 * Math.log(0.8)); });
+await run('hlth', async () => { const [a, b] = [await wb('SP.DYN.LE00.IN'), await wb('SH.UHC.SRVS.CV.XD')]; set('hlth', i => mean([(a[i] - 65) * 5, b[i]])); });
+await run('edu', async () => { const e = await wb('SE.TER.ENRR'); set('edu', i => e[i] ?? NaN); });
+await run('mob', async () => {
+  const rows = (await get('https://davidmegginson.github.io/ourairports-data/airports.csv', {}, true)).split('\n').map(l => l.split(',').map(x => x.replace(/"/g, '')));
+  const h = rows[0], t = h.indexOf('type'), la = h.indexOf('latitude_deg'), lo = h.indexOf('longitude_deg'), s = h.indexOf('scheduled_service');
+  const A = rows.filter(r => r.includes('yes') && /^(large|medium)_airport$/.test(r[t]) && r[s] === 'yes').map(r => [+r[la], +r[lo], r[t] === 'large_airport' ? 3 : 1]);
+  if (A.length < 500) throw new Error('lista de aeroportos incompleta');
+  for (const c of cities) { let g = 0; for (const [y, x, w] of A) { const d = 111 * Math.hypot(y - c.lat, (x - c.lng) * Math.cos(c.lat * Math.PI / 180)); if (d < 85) g += w * Math.exp(-d / 40); } F[c.id].mob = clamp(15 + 60 * Math.log1p(g)); }
+});
+// OpenStreetMap: até 80 cidades em falta por execução
+await run('osm', async () => {
+  for (const c of cities.filter(c => F[c.id].ent == null || F[c.id].grn == null).slice(0, 80)) {
+    const a = `(around:5000,${c.lat},${c.lng})`;
+    const q = `[out:json][timeout:50];nwr["amenity"~"^(restaurant|cafe|bar|cinema|theatre)$"]${a};out count;(nwr["leisure"~"^(park|garden|nature_reserve)$"]${a};nwr["landuse"="forest"]${a};);out count;`;
+    const n = (await get('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })).elements.map(e => +e.tags.total);
+    F[c.id].ent = clamp(15 + 12 * Math.log1p(n[0])); F[c.id].grn = clamp(15 + 17 * Math.log1p(n[1]));
+    await sleep(2000);
+  }
+});
+const qol = {}, cov = {}; let changed = !data.qol;
+for (const c of cities) {
+  const f = F[c.id], obs = KEYS.filter(k => f[k] != null), wt = obs.reduce((s, k) => s + W[k], 0);
+  const bem = wt >= 60 ? clamp((obs.reduce((s, k) => s + W[k] * f[k] ** -0.35, 0) / wt) ** (-1 / 0.35)) : null;
+  // todos os fatores atuais são regionais, nacionais ou aproximados: marcados com ≈
+  const v = qol[c.id] = [bem, ...KEYS.map(k => f[k]), obs.reduce((m, k) => m | 1 << KEYS.indexOf(k), 0)];
+  if (v.some((x, i) => i < 10 && ((x == null) !== (old[c.id]?.[i] == null) || Math.abs(x - old[c.id]?.[i]) >= (i ? 0.5 : 0.2)))) changed = true;
+}
+for (const k of KEYS) { const n = cities.filter(c => F[c.id][k] != null).length; cov[k] = { estimated: n, missing: cities.length - n }; }
+if (changed) { data.qol = qol; data.qolMeta = { coverage: cov, sources: { ...data.qolMeta?.sources, ...src } }; await writeFile(new URL('data.json', root), JSON.stringify(data) + '\n'); }
+console.log('QoL:', changed ? 'gravado' : 'sem alterações', JSON.stringify(cov));
