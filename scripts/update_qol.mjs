@@ -59,10 +59,16 @@ async function twn(slugs) {
   return NaN;
 }
 await run('taiwan', async () => {
-  const le = await twn(['life-expectancy']), hom = await twn(['homicide-rate-unodc', 'homicide-rate']);
+  const le = await twn(['life-expectancy']);
   set('hlth', i => i === 'TWN' ? (le - 65) * 5 : NaN);
-  set('saf', i => i === 'TWN' ? 99 - 28 * Math.log(hom + 0.5) + 28 * Math.log(0.8) : NaN);
 });
+// Taiwan: valores oficiais anuais, atualizados à mão quando sair nova edição (≈)
+const TWN = {
+  homicide: { v: 0.6, year: 2024, src: 'DGBAS/MOHW, National Well-being Indicators, taxa de homicídio padronizada por idade', url: 'https://ws.dgbas.gov.tw/001/Upload/464/relfile/10320/1657/%E8%8B%B1%E6%96%87%E7%89%88202509.pdf' },
+  tertiary: { v: 94.35, year: 2024, src: 'Ministério da Educação de Taiwan, taxa bruta de matrícula no ensino superior', url: 'https://www.ocac.gov.tw/OCAC/Eng/Pages/Detail.aspx?nodeid=329&pid=83375630' },
+};
+set('saf', i => i === 'TWN' ? 99 - 28 * Math.log(TWN.homicide.v + 0.5) + 28 * Math.log(0.8) : NaN);
+set('edu', i => i === 'TWN' ? TWN.tertiary.v : NaN);
 await run('mob', async () => {
   const rows = (await get('https://davidmegginson.github.io/ourairports-data/airports.csv', {}, true)).split('\n').map(l => l.split(',').map(x => x.replace(/"/g, '')));
   const h = rows[0], t = h.indexOf('type'), la = h.indexOf('latitude_deg'), lo = h.indexOf('longitude_deg'), s = h.indexOf('scheduled_service');
@@ -112,7 +118,7 @@ for (const c of cities) {
   if (v.some((x, i) => i < 10 && ((x == null) !== (old[c.id]?.[i] == null) || Math.abs(x - old[c.id]?.[i]) >= (i ? 0.5 : 0.2)))) changed = true;
 }
 for (const k of KEYS) { const n = cities.filter(c => F[c.id][k] != null).length; cov[k] = { estimated: n, missing: cities.length - n }; }
-if (changed) { data.qolTransit = transit; data.qol = qol; data.qolMeta = { coverage: cov, sources: { ...data.qolMeta?.sources, ...src } }; await writeFile(new URL('data.json', root), JSON.stringify(data) + '\n'); }
+if (changed) { data.qolTransit = transit; data.qol = qol; data.qolMeta = { taiwan: TWN, coverage: cov, sources: { ...data.qolMeta?.sources, ...src } }; await writeFile(new URL('data.json', root), JSON.stringify(data) + '\n'); }
 console.log('QoL:', changed ? 'gravado' : 'sem alterações', JSON.stringify(cov));
 const missing = 2 * cities.length - done();
 console.log('QoL: cidades com transportes', Object.keys(transit).length, '| em falta', missing);
