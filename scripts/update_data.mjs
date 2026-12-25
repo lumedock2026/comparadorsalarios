@@ -66,8 +66,8 @@ const jobs = {
 const keys = Object.keys(jobs);
 (await Promise.allSettled(keys.map(k => jobs[k]()))).forEach((r, i) => r.status === 'rejected' && failed.push(keys[i]));
 if (Object.keys(done).length) data.updatedAt = new Date().toISOString().slice(0, 10);
-const { updatedAt, sources, rates, mortgageRates, minGross, fuel, meta, qol, qolMeta } = data;
-await writeFile(FILE, JSON.stringify({ updatedAt, sources, rates, mortgageRates, minGross, fuel, meta, qol, qolMeta }, null, 2) + '\n');
+const { updatedAt, sources, rates, mortgageRates, minGross, fuel, meta, qol, qolMeta, qolTransit } = data;
+await writeFile(FILE, JSON.stringify({ updatedAt, sources, rates, mortgageRates, minGross, fuel, meta, qol, qolMeta, qolTransit }, null, 2) + '\n');
 console.log('Atualizados:', JSON.stringify(done));
 console.log('Mantidos os valores anteriores (falharam):', failed.join(', ') || 'nenhum');
 await import('./update_qol.mjs').catch(e => console.error('QoL:', e.message));

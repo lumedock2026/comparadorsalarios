@@ -3,6 +3,8 @@ const root = new URL('../', import.meta.url), J = async p => JSON.parse(await re
 const cities = await J('scripts/cities.json'), data = await J('data.json');
 const old = data.qol ?? {}, KEYS = ['saf','hlth','edu','mob','air','grn','cli','ent','time'];
 const W = { saf:16, hlth:14, edu:8, mob:12, air:9, grn:8, cli:8, ent:17, time:8 };
+const transit = data.qolTransit ?? {}, airport = {};
+const done = () => Object.keys(transit).length + cities.filter(c => F[c.id].ent != null && F[c.id].grn != null).length;
 const F = {}, src = {}, sleep = ms => new Promise(r => setTimeout(r, ms));
 const clamp = v => Math.round(Math.min(99, Math.max(15, v)) * 10) / 10;
 for (const c of cities) F[c.id] = Object.fromEntries(KEYS.map((k, i) => [k, old[c.id]?.[i + 1] ?? null]));
@@ -51,23 +53,24 @@ await run('mob', async () => {
   const h = rows[0], t = h.indexOf('type'), la = h.indexOf('latitude_deg'), lo = h.indexOf('longitude_deg'), s = h.indexOf('scheduled_service');
   const A = rows.filter(r => r.includes('yes') && /^(large|medium)_airport$/.test(r[t]) && r[s] === 'yes').map(r => [+r[la], +r[lo], r[t] === 'large_airport' ? 3 : 1]);
   if (A.length < 500) throw new Error('lista de aeroportos incompleta');
-  for (const c of cities) { let g = 0; for (const [y, x, w] of A) { const d = 111 * Math.hypot(y - c.lat, (x - c.lng) * Math.cos(c.lat * Math.PI / 180)); if (d < 85) g += w * Math.exp(-d / 40); } F[c.id].mob = clamp(15 + 60 * Math.log1p(g)); }
+  for (const c of cities) { let g = 0; for (const [y, x, w] of A) { const d = 111 * Math.hypot(y - c.lat, (x - c.lng) * Math.cos(c.lat * Math.PI / 180)); if (d < 85) g += w * Math.exp(-d / 40); } airport[c.id] = clamp(15 + 60 * Math.log1p(g)); F[c.id].mob = airport[c.id]; }
 });
-// OpenStreetMap: lotes de 10, vários servidores, divide o lote se falhar, até 40 minutos por execução
+const before = done();
+// OpenStreetMap: lotes de 10, vários servidores, divide o lote se falhar, até 5 horas, para acabar numa só execução
 await run('osm', async () => {
   const EP = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
-  const end = Date.now() + 40 * 60000; let n = 0;
-  const queue = chunks(cities.filter(c => F[c.id].ent == null || F[c.id].grn == null), 10);
+  const end = Date.now() + 300 * 60000; let n = 0;
+  const queue = chunks(cities.filter(c => F[c.id].ent == null || F[c.id].grn == null || !transit[c.id]), 8);
   while (queue.length && Date.now() < end) {
     const l = queue.shift();
-    const q = '[out:json][timeout:170];' + l.map(c => { const a = `(around:5000,${c.lat},${c.lng})`; return `nwr["amenity"~"^(restaurant|cafe|bar|cinema|theatre)$"]${a};out count;(nwr["leisure"~"^(park|garden|nature_reserve)$"]${a};nwr["landuse"="forest"]${a};);out count;`; }).join('');
+    const q = '[out:json][timeout:170];' + l.map(c => { const a = `(around:5000,${c.lat},${c.lng})`; return `nwr["amenity"~"^(restaurant|cafe|bar|cinema|theatre)$"]${a};out count;(nwr["leisure"~"^(park|garden|nature_reserve)$"]${a};nwr["landuse"="forest"]${a};);out count;(nwr["railway"~"^(station|halt|tram_stop|subway_entrance)$"]${a};);out count;(node["highway"="bus_stop"]${a};nwr["amenity"="bus_station"]${a};);out count;`; }).join('');
     try {
       const r = await fetch(EP[n++ % EP.length], { method: 'POST', signal: AbortSignal.timeout(190000), headers: { 'User-Agent': 'comparadorsalarios.pt-bot/1.0', 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(q) });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const j = await r.json();
       // resposta incompleta (timeout do servidor) não pode passar por contagem zero
-      if (j.remark || j.elements.length !== 2 * l.length) throw new Error('resposta incompleta');
-      l.forEach((c, i) => { F[c.id].ent = clamp(15 + 12 * Math.log1p(+j.elements[2 * i].tags.total)); F[c.id].grn = clamp(15 + 17 * Math.log1p(+j.elements[2 * i + 1].tags.total)); });
+      if (j.remark || j.elements.length !== 4 * l.length) throw new Error('resposta incompleta');
+      l.forEach((c, i) => { F[c.id].ent = clamp(15 + 12 * Math.log1p(+j.elements[4 * i].tags.total)); F[c.id].grn = clamp(15 + 17 * Math.log1p(+j.elements[4 * i + 1].tags.total)); transit[c.id] = [+j.elements[4 * i + 2].tags.total, +j.elements[4 * i + 3].tags.total]; });
       await sleep(5000);
     } catch (e) {
       console.log('OSM:', e.message, '(' + l.length + ' cidades)');
@@ -83,7 +86,9 @@ await run('time', async () => {
   for (const r of rows) { const [code, year, v] = [r[1], +r[2], +r[3]]; if (code && v > 0 && year >= 2015 && !(last[code]?.year > year)) last[code] = { year, v }; }
   set('time', i => last[i] ? 100 - (last[i].v - 1300) / 12 : NaN);
 });
-const qol = {}, cov = {}; let changed = !data.qol;
+// Mobilidade: 70% transportes públicos (comboio, metro, elétrico, autocarro), 30% aeroportos
+for (const c of cities) { const t = transit[c.id]; if (t && airport[c.id] != null) F[c.id].mob = clamp(0.7 * clamp(15 + 10 * Math.log1p(t[0]) + 8 * Math.log1p(t[1])) + 0.3 * airport[c.id]); }
+const qol = {}, cov = {}; let changed = !data.qol || Object.keys(transit).length > Object.keys(data.qolTransit ?? {}).length;
 for (const c of cities) {
   const f = F[c.id], obs = KEYS.filter(k => f[k] != null), wt = obs.reduce((s, k) => s + W[k], 0);
   const bem = wt >= 60 ? clamp((obs.reduce((s, k) => s + W[k] * f[k] ** -0.35, 0) / wt) ** (-1 / 0.35)) : null;
@@ -92,5 +97,7 @@ for (const c of cities) {
   if (v.some((x, i) => i < 10 && ((x == null) !== (old[c.id]?.[i] == null) || Math.abs(x - old[c.id]?.[i]) >= (i ? 0.5 : 0.2)))) changed = true;
 }
 for (const k of KEYS) { const n = cities.filter(c => F[c.id][k] != null).length; cov[k] = { estimated: n, missing: cities.length - n }; }
-if (changed) { data.qol = qol; data.qolMeta = { coverage: cov, sources: { ...data.qolMeta?.sources, ...src } }; await writeFile(new URL('data.json', root), JSON.stringify(data) + '\n'); }
+if (changed) { data.qolTransit = transit; data.qol = qol; data.qolMeta = { coverage: cov, sources: { ...data.qolMeta?.sources, ...src } }; await writeFile(new URL('data.json', root), JSON.stringify(data) + '\n'); }
 console.log('QoL:', changed ? 'gravado' : 'sem alterações', JSON.stringify(cov));
+const missing = 2 * cities.length - done();
+console.log('QoL: cidades com transportes', Object.keys(transit).length, '| em falta', missing);
