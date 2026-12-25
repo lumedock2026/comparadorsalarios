@@ -1,4 +1,9 @@
 import { readFile, writeFile } from 'node:fs/promises';
+// no GitHub Actions, parte sempre da versão mais recente do main (uma execução em fila traz o commit antigo)
+if (process.env.GITHUB_ACTIONS) {
+  const { execSync } = await import('node:child_process');
+  execSync('git fetch -q origin main && git reset -q --hard origin/main');
+}
 const CUR = 'AED,QAR,SAR,BHD,OMR,BRL,CLP,UYU,COP,ARS,PEN,JPY,KRW,SGD,HKD,TWD,THB,MYR,AUD,NZD,USD,GBP,CHF,DKK,SEK,NOK,PLN,CZK,HUF,RON,CAD,ISK'.split(',');
 const NAMES = { PT:'Portugal', ES:'Espanha', FR:'França', DE:'Alemanha', NL:'Países Baixos', BE:'Bélgica', LU:'Luxemburgo', IE:'Irlanda', IT:'Itália', AT:'Áustria', FI:'Finlândia', CY:'Chipre', SI:'Eslovénia', GR:'Grécia', HR:'Croácia', MT:'Malta', LT:'Lituânia', EE:'Estónia', LV:'Letónia', SK:'Eslováquia', BG:'Bulgária' };
 const MW = { ...NAMES, EL:'Grécia', PL:'Polónia', CZ:'Chéquia', HU:'Hungria', RO:'Roménia' };
