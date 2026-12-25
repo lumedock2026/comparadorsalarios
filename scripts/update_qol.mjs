@@ -35,9 +35,9 @@ await run('cli', async () => {
     await sleep(8000);
   }
 });
-const ISO = { Portugal:'PRT',Espanha:'ESP','França':'FRA',Alemanha:'DEU','Países Baixos':'NLD','Bélgica':'BEL',Luxemburgo:'LUX',Irlanda:'IRL','Reino Unido':'GBR','Suíça':'CHE','Itália':'ITA','Áustria':'AUT',Dinamarca:'DNK','Suécia':'SWE',Noruega:'NOR','Finlândia':'FIN','Islândia':'ISL','Eslovénia':'SVN','Lituânia':'LTU','Polónia':'POL',Chipre:'CYP','Grécia':'GRC','Croácia':'HRV',Malta:'MLT','Estónia':'EST','Chéquia':'CZE','Eslováquia':'SVK',Hungria:'HUN','Roménia':'ROU','Letónia':'LVA','Bulgária':'BGR',EUA:'USA','Canadá':'CAN','Emirados Árabes Unidos':'ARE',Qatar:'QAT','Arábia Saudita':'SAU',Bahrein:'BHR','Omã':'OMN',Brasil:'BRA',Argentina:'ARG',Chile:'CHL',Uruguai:'URY','Colômbia':'COL',Peru:'PER','Japão':'JPN','Coreia do Sul':'KOR',Singapura:'SGP','Hong Kong':'HKG','Tailândia':'THA','Malásia':'MYS','Austrália':'AUS','Nova Zelândia':'NZL' };
+const ISO = { Portugal:'PRT',Espanha:'ESP','França':'FRA',Alemanha:'DEU','Países Baixos':'NLD','Bélgica':'BEL',Luxemburgo:'LUX',Irlanda:'IRL','Reino Unido':'GBR','Suíça':'CHE','Itália':'ITA','Áustria':'AUT',Dinamarca:'DNK','Suécia':'SWE',Noruega:'NOR','Finlândia':'FIN','Islândia':'ISL','Eslovénia':'SVN','Lituânia':'LTU','Polónia':'POL',Chipre:'CYP','Grécia':'GRC','Croácia':'HRV',Malta:'MLT','Estónia':'EST','Chéquia':'CZE','Eslováquia':'SVK',Hungria:'HUN','Roménia':'ROU','Letónia':'LVA','Bulgária':'BGR',EUA:'USA','Canadá':'CAN','Emirados Árabes Unidos':'ARE',Qatar:'QAT','Arábia Saudita':'SAU',Bahrein:'BHR','Omã':'OMN',Brasil:'BRA',Argentina:'ARG',Chile:'CHL',Uruguai:'URY','Colômbia':'COL',Peru:'PER','Japão':'JPN','Coreia do Sul':'KOR',Singapura:'SGP','Hong Kong':'HKG',Taiwan:'TWN','Tailândia':'THA','Malásia':'MYS','Austrália':'AUS','Nova Zelândia':'NZL' };
 async function wb(id) {
-  const [, rows] = await get(`https://api.worldbank.org/v2/country/${Object.values(ISO).join(';')}/indicator/${id}?format=json&mrnev=1&per_page=300`);
+  const [, rows] = await get(`https://api.worldbank.org/v2/country/${Object.values(ISO).filter(x => x !== 'TWN').join(';')}/indicator/${id}?format=json&mrnev=1&per_page=300`);
   return Object.fromEntries(rows.filter(r => Number.isFinite(r.value)).map(r => [r.countryiso3code, r.value]));
 }
 const set = (k, fn) => cities.forEach(c => { const v = fn(ISO[c.country]); if (Number.isFinite(v)) F[c.id][k] = clamp(v); });
@@ -48,6 +48,21 @@ await run('hlth', async () => {
   set('hlth', i => mean([(a[i] - 65) * 5, b[i] ?? NaN]) ?? NaN);
 });
 await run('edu', async () => { const e = await wb('SE.TER.ENRR'); set('edu', i => e[i] ?? NaN); });
+// Taiwan não está no World Bank: Our World in Data (mesmas fórmulas; sempre ≈)
+async function twn(slugs) {
+  for (const slug of slugs) try {
+    const rows = (await get(`https://ourworldindata.org/grapher/${slug}.csv?csvType=full`, {}, true)).split('\n').map(l => l.split(','));
+    const r = rows.filter(r => r[1] === 'TWN' && +r[2] >= 2010 && +r[2] <= new Date().getFullYear() - 1 && r[3] !== '' && Number.isFinite(+r[3])).sort((a, b) => b[2] - a[2])[0];
+    if (r) { console.log('QoL: Taiwan', slug, r[2], r[3]); return +r[3]; }
+    console.log('QoL: Taiwan sem dados em', slug);
+  } catch (e) { console.log('QoL: Taiwan falhou', slug, e.message); }
+  return NaN;
+}
+await run('taiwan', async () => {
+  const le = await twn(['life-expectancy']), hom = await twn(['homicide-rate-unodc', 'homicide-rate']);
+  set('hlth', i => i === 'TWN' ? (le - 65) * 5 : NaN);
+  set('saf', i => i === 'TWN' ? 99 - 28 * Math.log(hom + 0.5) + 28 * Math.log(0.8) : NaN);
+});
 await run('mob', async () => {
   const rows = (await get('https://davidmegginson.github.io/ourairports-data/airports.csv', {}, true)).split('\n').map(l => l.split(',').map(x => x.replace(/"/g, '')));
   const h = rows[0], t = h.indexOf('type'), la = h.indexOf('latitude_deg'), lo = h.indexOf('longitude_deg'), s = h.indexOf('scheduled_service');
