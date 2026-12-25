@@ -40,7 +40,11 @@ async function wb(id) {
 }
 const set = (k, fn) => cities.forEach(c => { const v = fn(ISO[c.country]); if (Number.isFinite(v)) F[c.id][k] = clamp(v); });
 await run('saf', async () => { const h = await wb('VC.IHR.PSRC.P5'); set('saf', i => 99 - 28 * Math.log((h[i] ?? NaN) + 0.5) + 28 * Math.log(0.8)); });
-await run('hlth', async () => { const [a, b] = [await wb('SP.DYN.LE00.IN'), await wb('SH.UHC.SRVS.CV.XD')]; set('hlth', i => mean([(a[i] - 65) * 5, b[i]])); });
+await run('hlth', async () => {
+  const [a, b] = await Promise.all(['SP.DYN.LE00.IN', 'SH.UHC.SRVS.CV.XD'].map(k => wb(k).catch(e => { console.log('QoL: falhou', k, e.message); return {}; })));
+  if (!Object.keys(a).length && !Object.keys(b).length) throw new Error('sem dados');
+  set('hlth', i => mean([(a[i] - 65) * 5, b[i] ?? NaN]) ?? NaN);
+});
 await run('edu', async () => { const e = await wb('SE.TER.ENRR'); set('edu', i => e[i] ?? NaN); });
 await run('mob', async () => {
   const rows = (await get('https://davidmegginson.github.io/ourairports-data/airports.csv', {}, true)).split('\n').map(l => l.split(',').map(x => x.replace(/"/g, '')));
@@ -49,15 +53,35 @@ await run('mob', async () => {
   if (A.length < 500) throw new Error('lista de aeroportos incompleta');
   for (const c of cities) { let g = 0; for (const [y, x, w] of A) { const d = 111 * Math.hypot(y - c.lat, (x - c.lng) * Math.cos(c.lat * Math.PI / 180)); if (d < 85) g += w * Math.exp(-d / 40); } F[c.id].mob = clamp(15 + 60 * Math.log1p(g)); }
 });
-// OpenStreetMap: até 80 cidades em falta por execução
+// OpenStreetMap: lotes de 10, vários servidores, divide o lote se falhar, até 40 minutos por execução
 await run('osm', async () => {
-  for (const c of cities.filter(c => F[c.id].ent == null || F[c.id].grn == null).slice(0, 80)) {
-    const a = `(around:5000,${c.lat},${c.lng})`;
-    const q = `[out:json][timeout:50];nwr["amenity"~"^(restaurant|cafe|bar|cinema|theatre)$"]${a};out count;(nwr["leisure"~"^(park|garden|nature_reserve)$"]${a};nwr["landuse"="forest"]${a};);out count;`;
-    const n = (await get('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })).elements.map(e => +e.tags.total);
-    F[c.id].ent = clamp(15 + 12 * Math.log1p(n[0])); F[c.id].grn = clamp(15 + 17 * Math.log1p(n[1]));
-    await sleep(2000);
+  const EP = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+  const end = Date.now() + 40 * 60000; let n = 0;
+  const queue = chunks(cities.filter(c => F[c.id].ent == null || F[c.id].grn == null), 10);
+  while (queue.length && Date.now() < end) {
+    const l = queue.shift();
+    const q = '[out:json][timeout:170];' + l.map(c => { const a = `(around:5000,${c.lat},${c.lng})`; return `nwr["amenity"~"^(restaurant|cafe|bar|cinema|theatre)$"]${a};out count;(nwr["leisure"~"^(park|garden|nature_reserve)$"]${a};nwr["landuse"="forest"]${a};);out count;`; }).join('');
+    try {
+      const r = await fetch(EP[n++ % EP.length], { method: 'POST', signal: AbortSignal.timeout(190000), headers: { 'User-Agent': 'comparadorsalarios.pt-bot/1.0', 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(q) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      // resposta incompleta (timeout do servidor) não pode passar por contagem zero
+      if (j.remark || j.elements.length !== 2 * l.length) throw new Error('resposta incompleta');
+      l.forEach((c, i) => { F[c.id].ent = clamp(15 + 12 * Math.log1p(+j.elements[2 * i].tags.total)); F[c.id].grn = clamp(15 + 17 * Math.log1p(+j.elements[2 * i + 1].tags.total)); });
+      await sleep(5000);
+    } catch (e) {
+      console.log('OSM:', e.message, '(' + l.length + ' cidades)');
+      if (l.length > 1) queue.push(l.slice(0, l.length >> 1), l.slice(l.length >> 1)); else queue.push(l);
+      await sleep(20000);
+    }
   }
+});
+// Tempo livre: horas anuais trabalhadas por país (Our World in Data), sempre ≈
+await run('time', async () => {
+  const rows = (await get('https://ourworldindata.org/grapher/annual-working-hours-per-worker.csv?csvType=full', {}, true)).trim().split('\n').slice(1).map(l => l.split(','));
+  const last = {};
+  for (const r of rows) { const [code, year, v] = [r[1], +r[2], +r[3]]; if (code && v > 0 && year >= 2015 && !(last[code]?.year > year)) last[code] = { year, v }; }
+  set('time', i => last[i] ? 100 - (last[i].v - 1300) / 12 : NaN);
 });
 const qol = {}, cov = {}; let changed = !data.qol;
 for (const c of cities) {
