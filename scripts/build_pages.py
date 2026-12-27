@@ -40,6 +40,12 @@ def page(path,title,desc,body,extra=''):
 note='<p><small>Cenário: 24 anos, IRS Jovem 50% (só em Portugal), T1 arrendado, transportes públicos. Líquido, renda e poupança são mensais; o bruto é anual. Valores estimados.</small></p>'
 ART={'pt-porto': 'o', 'pt-funchal': 'o', 'pt-fundao': 'o', 'pt-sabugal': 'o', 'pt-entroncamento': 'o', 'pt-satao': 'o', 'pt-regua': 'o', 'pt-marco-de-canaveses': 'o', 'pt-cartaxo': 'o', 'pt-barreiro': 'o', 'pt-montijo': 'o', 'pt-seixal': 'o', 'pt-guarda': 'a', 'pt-amadora': 'a', 'pt-figueira': 'a', 'pt-covilha': 'a', 'pt-serta': 'a', 'pt-lousa': 'a', 'pt-marinha-grande': 'a', 'pt-nazare': 'a', 'pt-horta': 'a', 'pt-trofa': 'a', 'pt-maia': 'a', 'pt-povoa-de-varzim': 'a', 'pt-moita': 'a', 'pt-caldas': 'as', 'sa-rio': 'o', 'me-dubai': 'o', 'intl-luxemburgo': 'o', 'es-corunha': 'a', 'intl-haia': 'a', 'ca-quebec': 'a'}
 def em(d):return {'o':'no','a':'na','as':'nas'}.get(ART.get(d['id']),'em')+' '+(d['n'][2:] if d['id']=='es-corunha' else d['n'])
+F=json.load(open(O+'/data.json',encoding='utf-8')).get('fotos') or {}
+def foto(d):
+    f=F.get(d['id'])
+    if not f:return ''
+    e=html.escape
+    return f'<figure style="margin:0"><img src="{e(f["url"])}" alt="{e(d["n"])}, {e(d["p"])}" loading="lazy" style="width:100%;border-radius:10px"><figcaption><small><a href="{e(f["pagina"])}">{e(f["atrib"])}</a> · <a href="{e(f["licencaUrl"] or f["pagina"])}">{e(f["licenca"])}</a></small></figcaption></figure>'
 def block(d):
     e=d.get('e',''); w='<p><small>≈ Aproximação: há outra cidade com o mesmo salário na base de dados.</small></p>' if e else ''
     return f'<h2>{html.escape(d["n"])}, {html.escape(d["p"])}</h2><ul><li>Salário bruto <b>anual</b>: {e}{eur(d["g"])}</li><li>Salário líquido mensal: {e}{eur(d["l"])}</li><li>Renda T1 por mês: {eur(d["r"])}</li><li>Poupança por mês: <b>{e}{eur(d["s"])}</b></li></ul>{w}'
@@ -63,7 +69,7 @@ HUB=L('/cidade/','Todas as cidades')+' · '+L('/rankings/','Rankings')+' · '+L(
 for d in D:
     near=sorted((x for x in D if x is not d and x['p']==d['p']),key=lambda x:(x['rg']!=d['rg'],abs(x['l']-d['l'])))[:5]
     cps=[CP(A,B) for A,B in PAIRS if d in (A,B)]
-    page(CU(d),f'Salário Líquido e Custo de Vida {em(d)} (2027) — Renda e Poupança',f'Salário líquido, renda e poupança mensal estimada {em(d)} com o OE 2027. Compara com 400 cidades.',block(d)+qline(d)+note+f'<p>{L("/?s="+d["id"],"Abrir no comparador")}</p>'+('<h2>Cidades relacionadas</h2>'+UL(L(CU(x),x['n']) for x in near) if near else '')+(UL(cps) if cps else '')+f'<p>{HUB}</p>')
+    page(CU(d),f'Salário Líquido e Custo de Vida {em(d)} (2027) — Renda e Poupança',f'Salário líquido, renda e poupança mensal estimada {em(d)} com o OE 2027. Compara com 400 cidades.',foto(d)+block(d)+qline(d)+note+f'<p>{L("/?s="+d["id"],"Abrir no comparador")}</p>'+('<h2>Cidades relacionadas</h2>'+UL(L(CU(x),x['n']) for x in near) if near else '')+(UL(cps) if cps else '')+f'<p>{HUB}</p>')
 def grupo(d):return d['p']+(' — '+d['rg'] if d['p']=='Portugal' else '')
 G=collections.defaultdict(list)
 for d in D:G[grupo(d)].append(d)
@@ -89,3 +95,14 @@ for r,_,f in os.walk(O):
                 if not os.path.exists(O+h+('index.html' if h.endswith('/') else '')): bad.add(h)
 print(len(D),'cidades',len(urls),'urls',len(dup),'grupos',sum(map(len,dup)),'duplicadas; partidos:',bad)
 assert not bad, 'Links partidos: '+str(bad)
+
+import csv
+with open(O+'/rankings/fotos-cidades.csv','w',newline='',encoding='utf-8') as fh:
+    w=csv.writer(fh,delimiter=';');w.writerow('cidade país foto_url pagina_foto fonte autor licença atribuição descrição largura_px orientação'.split())
+    for d in D:
+        f=F.get(d['id']) or {}
+        w.writerow([d['n'],d['p'],f.get('url',''),f.get('pagina',''),'Wikimedia Commons' if f else 'sem foto verificada',f.get('autor',''),f.get('licenca',''),f.get('atrib',''),f.get('desc',''),f.get('w',''),f.get('o','')])
+for d in D:
+    f=F.get(d['id'])
+    if f:
+        q=f'{O}/cidade/{d["k"]}/index.html';t=open(q,encoding='utf-8').read().replace('content="https://comparadorsalarios.pt/og.png"',f'content="{html.escape(f["url"])}"');open(q,'w',encoding='utf-8').write(t)
