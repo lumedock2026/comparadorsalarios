@@ -27,7 +27,7 @@ for v in dup:
 by={}
 for d in D:
     k=slug(d['n']); k=k if k not in by else d['id']; by[k]=d; d['k']=k
-eur=lambda v:f'{v:,}'.replace(',',' ').replace('-','−')+' €'
+eur=lambda v:'N/D' if v is None else f'{v:,}'.replace(',',' ').replace('-','−')+' €'
 urls=['/']
 def page(path,title,desc,body,extra=''):
     os.makedirs(O+path,exist_ok=True)
@@ -48,7 +48,7 @@ def foto(d):
     return f'<figure style="margin:0"><img src="{e(f["url"])}" alt="{e(d["n"])}, {e(d["p"])}" loading="lazy" style="width:100%;border-radius:10px"><figcaption><small><a href="{e(f["pagina"])}">{e(f["atrib"])}</a> · <a href="{e(f["licencaUrl"] or f["pagina"])}">{e(f["licenca"])}</a></small></figcaption></figure>'
 MD=json.load(open(O+'/data/medianos.json',encoding='utf-8'))
 def mednota(d):
-    return '<p><small>'+('≈ Salário mediano: estimativa a partir de estatísticas oficiais (2023–2025).' if d['id'] in MD['anual'] else ('Mediana: N/D. ' if d['id'] in MD['nd'] else 'Sem mediana recolhida. ')+'Salário estimado ≈ pelo modelo, não é uma mediana.')+'</small></p>'
+    return '<p><small>'+('Salário mediano: N/D (sem referência fiável).' if d['s'] is None else '≈ Salário mediano: estimativa a partir de estatísticas oficiais (2023–2025).' if d['id'] in MD['anual'] else '≈ Mediana regional de referência (sem mediana própria).')+'</small></p>'
 def block(d):
     e=d.get('e',''); w='<p><small>≈ Aproximação: há outra cidade com o mesmo salário na base de dados.</small></p>' if e else ''
     return f'<h2>{html.escape(d["n"])}, {html.escape(d["p"])}</h2><ul><li>Salário bruto <b>anual</b>: {e}{eur(d["g"])}</li><li>Salário líquido mensal: {e}{eur(d["l"])}</li><li>Renda T1 por mês: {eur(d["r"])}</li><li>Poupança por mês: <b>{e}{eur(d["s"])}</b></li></ul>{w}'
@@ -61,7 +61,7 @@ Q=(json.load(open(O+'/data.json',encoding='utf-8')).get('qol') or {})
 def clip(v):return min(100,max(5,v))
 def calc_qol(d):
     q=Q.get(d['id'])
-    if not q or q[0] is None:return None
+    if d['s'] is None or not q or q[0] is None:return None
     lg=lambda v,a,b:clip(5+95*math.log(max(v,a)/a)/math.log(b/a));s=d['s'];P=[(-600,5),(0,12),(200,50),(1000,80),(2500,100)];S=5 if s<=-600 else 100
     for (a,x),(b,y) in zip(P,P[1:]):
         if a<s<=b:S=x+(y-x)*(s-a)/(b-a)
@@ -70,7 +70,7 @@ nf=lambda v:'—' if v is None else f'≈ {v:.1f}'.replace('.',',')
 def qline(d):return f'<p>Qualidade de Vida: <b>{nf(calc_qol(d))}</b> · Bem-estar: <b>{nf((Q.get(d["id"]) or [None])[0])}</b> (0–100)</p>'
 HUB=L('/cidade/','Todas as cidades')+' · '+L('/rankings/','Rankings')+' · '+L('/comparar/','Comparações')
 for d in D:
-    near=sorted((x for x in D if x is not d and x['p']==d['p']),key=lambda x:(x['rg']!=d['rg'],abs(x['l']-d['l'])))[:5]
+    near=sorted((x for x in D if x is not d and x['p']==d['p']),key=lambda x:(x['rg']!=d['rg'],abs((x['l'] or 0)-(d['l'] or 0))))[:5]
     cps=[CP(A,B) for A,B in PAIRS if d in (A,B)]
     page(CU(d),f'Salário Líquido e Custo de Vida {em(d)} (2027) — Renda e Poupança',f'Salário líquido, renda e poupança mensal estimada {em(d)} com o OE 2027. Compara com 400 cidades.',foto(d)+block(d)+mednota(d)+qline(d)+note+f'<p>{L("/?s="+d["id"],"Abrir no comparador")}</p>'+('<h2>Cidades relacionadas</h2>'+UL(L(CU(x),x['n']) for x in near) if near else '')+(UL(cps) if cps else '')+f'<p>{HUB}</p>')
 def grupo(d):return d['p']+(' — '+d['rg'] if d['p']=='Portugal' else '')
@@ -80,7 +80,7 @@ page('/cidade/','Salário líquido e custo de vida em 400 cidades','400 cidades,
 for A,B in PAIRS:
     page(f'/comparar/{A["k"]}-vs-{B["k"]}/',f'{A["n"]} vs {B["n"]}: Onde Sobra Mais Dinheiro em 2027?',f'Poupança mensal: {A["n"]} {eur(A["s"])}, {B["n"]} {eur(B["s"])}. Salário líquido e renda (OE 2027).',block(A)+qline(A)+block(B)+qline(B)+note+f'<p>{L("/?c="+A["id"]+","+B["id"],"Abrir a comparação interativa")} · {L(CU(A),A["n"])} · {L(CU(B),B["n"])}</p><p>{HUB}</p>')
 page('/comparar/','Comparações de salário e poupança entre cidades','Comparações populares, incluindo litoral e interior de Portugal.',UL(CP(A,B) for A,B in PAIRS)+f'<p>{HUB}</p>')
-rank=lambda x:'<ol>'+''.join(f'<li>{L(CU(d),d["n"])}: líquido {d.get("e","")}{eur(d["l"])}, poupança {d.get("e","")}{eur(d["s"])} por mês</li>' for d in sorted(x,key=lambda d:-d['s']))+'</ol>'
+rank=lambda x:'<ol>'+''.join(f'<li>{L(CU(d),d["n"])}: líquido {d.get("e","")}{eur(d["l"])}, poupança {d.get("e","")}{eur(d["s"])} por mês</li>' for d in sorted(x,key=lambda d:-d['s'] if d['s'] is not None else 1e12))+'</ol>'
 for path,title,key in [('/rankings/qualidade-de-vida/','Ranking de Qualidade de Vida (0–100)',calc_qol),('/rankings/bem-estar/','Ranking de Bem-estar não monetário (0–100)',lambda d:(Q.get(d['id']) or [None])[0])]:
     R=sorted([(key(d),d) for d in D if key(d) is not None],key=lambda t:-t[0])
     row=lambda x:'<ol>'+''.join(f'<li>{L(CU(d),d["n"])}: {nf(v)}</li>' for v,d in x)+'</ol>'
@@ -109,3 +109,5 @@ for d in D:
     f=F.get(d['id'])
     if f:
         q=f'{O}/cidade/{d["k"]}/index.html';t=open(q,encoding='utf-8').read().replace('content="https://comparadorsalarios.pt/og.png"',f'content="{html.escape(f["url"])}"');open(q,'w',encoding='utf-8').write(t)
+
+open(O+'/rankings/fotos-revisao.html','w',encoding='utf-8').write('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width"><title>Revisão das fotos</title><body style="font:13px sans-serif;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px">'+''.join(f'<figure style="margin:0">'+(f'<img loading="lazy" style="width:100%;height:140px;object-fit:cover" src="{html.escape(F[d["id"]]["url"])}">' if d['id'] in F else '<div style="height:140px;background:#ddd">SEM FOTO</div>')+f'<figcaption>{html.escape(d["n"])} ({html.escape(d["p"])})</figcaption></figure>' for d in D))
