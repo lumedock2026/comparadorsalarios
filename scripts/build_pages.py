@@ -46,6 +46,9 @@ def foto(d):
     if not f:return ''
     e=html.escape
     return f'<figure style="margin:0"><img src="{e(f["url"])}" alt="{e(d["n"])}, {e(d["p"])}" loading="lazy" style="width:100%;border-radius:10px"><figcaption><small><a href="{e(f["pagina"])}">{e(f["atrib"])}</a> · <a href="{e(f["licencaUrl"] or f["pagina"])}">{e(f["licenca"])}</a></small></figcaption></figure>'
+MD=json.load(open(O+'/data/medianos.json',encoding='utf-8'))
+def mednota(d):
+    return '<p><small>'+('≈ Salário mediano: estimativa a partir de estatísticas oficiais (2023–2025).' if d['id'] in MD['anual'] else ('Mediana: N/D. ' if d['id'] in MD['nd'] else 'Sem mediana recolhida. ')+'Salário estimado ≈ pelo modelo, não é uma mediana.')+'</small></p>'
 def block(d):
     e=d.get('e',''); w='<p><small>≈ Aproximação: há outra cidade com o mesmo salário na base de dados.</small></p>' if e else ''
     return f'<h2>{html.escape(d["n"])}, {html.escape(d["p"])}</h2><ul><li>Salário bruto <b>anual</b>: {e}{eur(d["g"])}</li><li>Salário líquido mensal: {e}{eur(d["l"])}</li><li>Renda T1 por mês: {eur(d["r"])}</li><li>Poupança por mês: <b>{e}{eur(d["s"])}</b></li></ul>{w}'
@@ -69,7 +72,7 @@ HUB=L('/cidade/','Todas as cidades')+' · '+L('/rankings/','Rankings')+' · '+L(
 for d in D:
     near=sorted((x for x in D if x is not d and x['p']==d['p']),key=lambda x:(x['rg']!=d['rg'],abs(x['l']-d['l'])))[:5]
     cps=[CP(A,B) for A,B in PAIRS if d in (A,B)]
-    page(CU(d),f'Salário Líquido e Custo de Vida {em(d)} (2027) — Renda e Poupança',f'Salário líquido, renda e poupança mensal estimada {em(d)} com o OE 2027. Compara com 400 cidades.',foto(d)+block(d)+qline(d)+note+f'<p>{L("/?s="+d["id"],"Abrir no comparador")}</p>'+('<h2>Cidades relacionadas</h2>'+UL(L(CU(x),x['n']) for x in near) if near else '')+(UL(cps) if cps else '')+f'<p>{HUB}</p>')
+    page(CU(d),f'Salário Líquido e Custo de Vida {em(d)} (2027) — Renda e Poupança',f'Salário líquido, renda e poupança mensal estimada {em(d)} com o OE 2027. Compara com 400 cidades.',foto(d)+block(d)+mednota(d)+qline(d)+note+f'<p>{L("/?s="+d["id"],"Abrir no comparador")}</p>'+('<h2>Cidades relacionadas</h2>'+UL(L(CU(x),x['n']) for x in near) if near else '')+(UL(cps) if cps else '')+f'<p>{HUB}</p>')
 def grupo(d):return d['p']+(' — '+d['rg'] if d['p']=='Portugal' else '')
 G=collections.defaultdict(list)
 for d in D:G[grupo(d)].append(d)
