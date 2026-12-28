@@ -59,7 +59,7 @@ def clip(v):return min(100,max(5,v))
 def calc_qol(d):
     q=Q.get(d['id'])
     if not q or q[0] is None:return None
-    lg=lambda v,a,b:clip(5+95*math.log(max(v,a)/a)/math.log(b/a));s=d['s'];P=[(-600,5),(0,35),(1000,75),(2500,100)];S=5 if s<=-600 else 100
+    lg=lambda v,a,b:clip(5+95*math.log(max(v,a)/a)/math.log(b/a));s=d['s'];P=[(-600,5),(0,12),(200,50),(1000,80),(2500,100)];S=5 if s<=-600 else 100
     for (a,x),(b,y) in zip(P,P[1:]):
         if a<s<=b:S=x+(y-x)*(s-a)/(b-a)
     return clip((.58*clip(q[0])**-.35+.20*S**-.35+.17*lg(d['ppc'],600,6000)**-.35+.05*lg(d['l'],500,7000)**-.35)**(-1/.35))
