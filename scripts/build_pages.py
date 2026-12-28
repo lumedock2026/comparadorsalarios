@@ -62,7 +62,7 @@ def calc_qol(d):
     lg=lambda v,a,b:clip(5+95*math.log(max(v,a)/a)/math.log(b/a));s=d['s'];P=[(-600,5),(0,35),(1000,75),(2500,100)];S=5 if s<=-600 else 100
     for (a,x),(b,y) in zip(P,P[1:]):
         if a<s<=b:S=x+(y-x)*(s-a)/(b-a)
-    return clip((.5*clip(q[0])**-.35+.22*S**-.35+.2*lg(d['ppc'],600,6000)**-.35+.08*lg(d['l'],500,7000)**-.35)**(-1/.35))
+    return clip((.58*clip(q[0])**-.35+.20*S**-.35+.17*lg(d['ppc'],600,6000)**-.35+.05*lg(d['l'],500,7000)**-.35)**(-1/.35))
 nf=lambda v:'—' if v is None else f'≈ {v:.1f}'.replace('.',',')
 def qline(d):return f'<p>Qualidade de Vida: <b>{nf(calc_qol(d))}</b> · Bem-estar: <b>{nf((Q.get(d["id"]) or [None])[0])}</b> (0–100)</p>'
 HUB=L('/cidade/','Todas as cidades')+' · '+L('/rankings/','Rankings')+' · '+L('/comparar/','Comparações')
