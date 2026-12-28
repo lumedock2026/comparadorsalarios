@@ -47,6 +47,8 @@ for (const lang of ['en', 'pt']) {
     }
   }
 }
+// a atribuição leva sempre a licença; as de Diego Delso no formato que ele pede
+for (const f of Object.values(fotos)) f.atrib = /Delso/.test(f.atrib + f.autor) ? 'Diego Delso, delso.photo, License ' + f.licenca : f.atrib.includes(f.licenca) ? f.atrib : (f.atrib.length > 90 ? f.autor : f.atrib.replace(/, Wikimedia Commons$/, '')) + ', ' + f.licenca + ', Wikimedia Commons';
 const last = await J('data.json'); last.fotos = fotos;
 await writeFile(new URL('data.json', root), JSON.stringify(last) + '\n');
 console.log('Fotos:', Object.keys(fotos).length, 'de', cities.length);
