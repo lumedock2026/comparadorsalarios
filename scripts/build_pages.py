@@ -48,6 +48,8 @@ def foto(d):
     return f'<figure style="margin:0"><img src="{e(f["url"])}" alt="{e(d["n"])}, {e(d["p"])}" loading="lazy" style="width:100%;border-radius:10px"><figcaption><small><a href="{e(f["pagina"])}">{e(f["atrib"])}</a> · <a href="{e(f["licencaUrl"] or f["pagina"])}">{e(f["licenca"])}</a></small></figcaption></figure>'
 MD=json.load(open(O+'/data/medianos.json',encoding='utf-8'))
 def mednota(d):
+    t=(json.load(open(O+'/data.json',encoding='utf-8')).get('stats') or {}).get(d['id'])
+    if t:return f'<p><small>≈ Mediana regional de {t["area"]} ({t["fonte"]}, {t["ano"]}), não da cidade.</small></p>'
     o=(json.load(open(O+'/data.json',encoding='utf-8')).get('oews') or {}).get(d['id'])
     if o:return f'<p><small>≈ Mediana da área metropolitana {o["area"]}: {o["usd"]} USD/ano (BLS OEWS, maio 2025), não do município.</small></p>'
     return '<p><small>'+('Salário mediano: N/D (sem referência fiável).' if d['s'] is None else '≈ Salário mediano: estimativa a partir de estatísticas oficiais (2023–2025).' if d['id'] in MD['anual'] else '≈ Mediana regional de referência (sem mediana própria).')+'</small></p>'
