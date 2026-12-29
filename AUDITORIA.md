@@ -1,6 +1,6 @@
-# Estado da auditoria de dados (400 cidades)
-- Salários: Açores e Algarve com o ganho mediano regional 2024 (GEP/INE via DREM; fonte primária por confirmar). Restantes valores do CSV/proxy: POR AUDITAR (o CSV dá 1341 € ao Algarve contra 1100 € oficiais, por isso os outros NUTS III são suspeitos).
-- Impostos/contribuições por país: por auditar.
-- Renda, custo de vida, PPC: por auditar (sem fonte por cidade registada).
-- Bem-estar (9 fatores): cobertura automática 400/400; fontes por fator na Metodologia; valores por auditar.
-- Fotos: 371/400 (PT 113/132) com verificação automática; revisão visual por fazer em /rankings/fotos-revisao.html.
+# Estado da auditoria (400 cidades), atualizado na fase 2
+- Salários: EUA 33/33 com BLS OEWS maio 2025 (área metropolitana, taxa BCE 2025). Açores e Algarve 12 com ganho mediano oficial (via DREM; fonte primária por confirmar). Restantes: CSV/proxy POR AUDITAR. N/D: ver contagem por país no relatório.
+- Medianas regionais partilhadas: rotuladas ≈; falta fonte por concelho.
+- Impostos, renda/custo de vida, PPC, 9 fatores de Bem-estar: POR AUDITAR.
+- Fotos: 371/400 (PT 113/132), revisão visual por fazer.
+- Comparação analisa.pt e cartão móvel: por repetir.
