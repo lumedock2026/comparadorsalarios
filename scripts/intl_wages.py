@@ -9,14 +9,19 @@ def fx(c):
 d=json.load(open('data.json',encoding='utf-8'));cities=json.load(open('scripts/cities.json',encoding='utf-8'));out=d.get('stats') or {}
 def es():
     ccaa={'cadis':'andalucia','huelva':'andalucia','jaen':'andalucia','jerez':'andalucia','valladolid':'castilla y leon','burgos':'castilla y leon','salamanca':'castilla y leon','leon':'castilla y leon','albacete':'castilla - la mancha','toledo':'castilla - la mancha','lerida':'cataluna','tarragona':'cataluna','girona':'cataluna','ourense':'galicia','lugo':'galicia','caceres':'extremadura','castellon':'valenciana'}
-    T=json.loads(get('https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/28191?nult=1&tip=AM'))
+    S=[]
+    try:
+        S=[(n(x.get('Nombre','')),x['Data'][0].get('Valor'),x['Data'][0].get('Anyo')) for x in json.loads(get('https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/28191?nult=1&tip=AM')) if x.get('Data')]
+    except Exception as e:diag['json']=f'{type(e).__name__} {e}'[:200]
+    if not S:
+        t=get('https://www.ine.es/jaxiT3/files/t/es/csv_bdsc/28191.csv').decode('utf-8-sig')
+        rows=list(csv.reader(io.StringIO(t),delimiter=';'));H=[n(h) for h in rows[0]];iy=next(i for i,h in enumerate(H) if h.startswith('per') or h.startswith('ano'));last=max(r[iy] for r in rows[1:])
+        S=[(' '.join(n(x) for x in r[:-1]),float(r[-1].replace('.','').replace(',','.')),int(last[:4])) for r in rows[1:] if r[iy]==last and r[-1].strip(' .')]
+    diag['series']=len(S);diag['exemplo']=[x[0] for x in S if 'andalu' in x[0]][:8]
     for city,reg in ccaa.items():
-        for s in T:
-            name=n(s.get('Nombre',''))
-            if reg in name and ('percentil 50' in name or 'mediana' in name) and ('ambos sexos' in name or 'total' in name) and 'mujer' not in name and 'hombre' not in name:
-                v,y=s['Data'][0]['Valor'],s['Data'][0].get('Anyo')
-                if v and 8000<v<80000:out['es-'+city]={'anual':round(v),'area':reg.title(),'ano':y,'fonte':'INE EES','moeda':'EUR','fx':1,'orig':v}
-                break
+        for name,v,y in S:
+            if reg in name and ('percentil 50' in name or 'mediana' in name) and 'mujer' not in name and 'hombre' not in name and v and 8000<v<80000:
+                out['es-'+city]={'anual':round(v),'area':reg.title(),'ano':y,'fonte':'INE, Encuesta Anual de Estructura Salarial','moeda':'EUR','fx':1,'orig':round(v)};break
 def ca():
     rate,ano=fx('CAD')
     z=zipfile.ZipFile(io.BytesIO(get('https://www150.statcan.gc.ca/n1/tbl/csv/14100064-eng.zip')))
@@ -32,7 +37,8 @@ def ca():
             if P.get(reg) in best:
                 y,w=best[P[reg]];out[c['id']]={'anual':round(w*52/rate),'area':P[reg],'ano':y,'fonte':'Statistics Canada 14-10-0064','moeda':'CAD','fx':round(rate,4),'orig':round(w*52)}
 d_reg={'ca-toronto':'Ontário','ca-ottawa':'Ontário','ca-waterloo':'Ontário','ca-hamilton':'Ontário','ca-london':'Ontário','ca-vancouver':'Colúmbia Britânica','ca-victoria':'Colúmbia Britânica','ca-montreal':'Quebeque','ca-quebec':'Quebeque','ca-calgary':'Alberta','ca-edmonton':'Alberta','ca-winnipeg':'Manitoba','ca-halifax':'Nova Escócia','ca-saskatoon':'Saskatchewan'}
+diag={}
 for name,f in(('ES',es),('CA',ca)):
     try:f();print(name,'ok')
-    except Exception as e:print(name,'falhou:',type(e).__name__,e)
-d['stats']=out;json.dump(d,open('data.json','w',encoding='utf-8'),ensure_ascii=False);print('stats',len(out),sum(k.startswith('es-') for k in out),sum(k.startswith('ca-') for k in out))
+    except Exception as e:diag[name]=f'{type(e).__name__} {e}'[:200];print(name,'falhou:',diag[name])
+d['stats']=out;d['stats_diag']=diag;json.dump(d,open('data.json','w',encoding='utf-8'),ensure_ascii=False);print('stats',len(out),sum(k.startswith('es-') for k in out),sum(k.startswith('ca-') for k in out))
