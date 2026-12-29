@@ -52,6 +52,7 @@ def mednota(d):
     if t:return f'<p><small>≈ Mediana regional de {t["area"]} ({t["fonte"]}, {t["ano"]}), não da cidade.</small></p>'
     o=(json.load(open(O+'/data.json',encoding='utf-8')).get('oews') or {}).get(d['id'])
     if o:return f'<p><small>≈ Mediana da área metropolitana {o["area"]}: {o["usd"]} USD/ano (BLS OEWS, maio 2025), não do município.</small></p>'
+    if d['gr']=='pt':return '<p><small>≈ Ganho mediano regional NUTS II (Quadros de Pessoal 2024, GEP/INE), não do concelho.</small></p>'
     return '<p><small>'+('Salário mediano: N/D (sem referência fiável).' if d['s'] is None else '≈ Salário mediano: estimativa a partir de estatísticas oficiais (2023–2025).' if d['id'] in MD['anual'] else '≈ Mediana regional de referência (sem mediana própria).')+'</small></p>'
 def block(d):
     e=d.get('e',''); w='<p><small>≈ Aproximação: há outra cidade com o mesmo salário na base de dados.</small></p>' if e else ''
