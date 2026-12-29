@@ -8,7 +8,8 @@ def fx(c):
     return float(r['OBS_VALUE']),r['TIME_PERIOD']
 d=json.load(open('data.json',encoding='utf-8'));cities=json.load(open('scripts/cities.json',encoding='utf-8'));out=d.get('stats') or {}
 def es():
-    ccaa={'cadis':'andalucia','huelva':'andalucia','jaen':'andalucia','jerez':'andalucia','valladolid':'castilla y leon','burgos':'castilla y leon','salamanca':'castilla y leon','leon':'castilla y leon','albacete':'castilla - la mancha','toledo':'castilla - la mancha','lerida':'cataluna','tarragona':'cataluna','girona':'cataluna','ourense':'galicia','lugo':'galicia','caceres':'extremadura','castellon':'valenciana'}
+    REG={'Comunidade de Madrid':'madrid','Catalunha':'cataluna','Comunidade Valenciana':'valenciana','Andaluzia':'andalucia','Aragão':'aragon','País Basco':'pais vasco','Região de Múrcia':'murcia','Ilhas Baleares':'balears','Ilhas Canárias':'canarias','Castela e Leão':'castilla y leon','Galiza':'galicia','Astúrias':'asturias','Navarra':'navarra','Cantábria':'cantabria','Castela-Mancha':'castilla - la mancha','La Rioja':'rioja','Estremadura':'extremadura'}
+    ccaa={c['id']:REG[c['region']] for c in cities if c['country']=='Espanha' and c['region'] in REG}
     S=[]
     try:
         S=[(n(x.get('Nombre','')),x['Data'][0].get('Valor'),x['Data'][0].get('Anyo')) for x in json.loads(get('https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/28191?nult=1&tip=AM')) if x.get('Data')]
@@ -21,7 +22,7 @@ def es():
     for city,reg in ccaa.items():
         for name,v,y in S:
             if reg in name and ('percentil 50' in name or 'mediana' in name) and 'mujer' not in name and 'hombre' not in name and v and 8000<v<80000:
-                out['es-'+city]={'anual':round(v),'area':reg.title(),'ano':y,'fonte':'INE, Encuesta Anual de Estructura Salarial','moeda':'EUR','fx':1,'orig':round(v)};break
+                out[city]={'anual':round(v),'area':reg.title(),'ano':y,'fonte':'INE, Encuesta Anual de Estructura Salarial','moeda':'EUR','fx':1,'orig':round(v)};break
 def ca():
     rate,ano=fx('CAD')
     z=zipfile.ZipFile(io.BytesIO(get('https://www150.statcan.gc.ca/n1/tbl/csv/14100064-eng.zip')))
