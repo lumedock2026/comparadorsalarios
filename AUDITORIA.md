@@ -7,6 +7,8 @@
 - Canadá 14/14: Statistics Canada 14-10-0064, 2025, mediana semanal a tempo completo x52, / taxa média anual 2025 BCE (1,5787 CAD por EUR), /12. Toronto 70179 CAD = 44453 EUR = 3704 EUR/mês.
 - EUA: BLS OEWS maio 2025, 00-0000, A_MEDIAN por CBSA, /12, taxa BCE 2025.
 - Outros países: CSV/proxy por auditar. N/D: 78.
+## Verificado no site real (texto, sem JavaScript)
+- Metodologia com NUTS II x14/12. Achado: a secção 6 cita Numbeo 2026 como fonte de rendas e preços: auditar e substituir.
 ## Por fazer
 - 78 N/D (Brasil, Austrália, Alemanha, França, Japão, Nórdicos, etc.): sem fontes integradas.
 - Impostos, renda/custo, PPC, 9 fatores de Bem-estar: por auditar. Fotos 371/400 sem revisão visual. Cartão móvel e analisa.pt por repetir.
