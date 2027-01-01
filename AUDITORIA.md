@@ -14,4 +14,5 @@
 - Impostos, renda/custo, PPC, 9 fatores de Bem-estar: por auditar. Fotos 371/400 sem revisão visual. Cartão móvel e analisa.pt por repetir.
 - Enfermagem PT: tabela SEP 2026 (base, x14), mapeamento de níveis é pressuposto; especialista não distinguido; rever com a tabela 2027 (DL 111/2024).
 - Profissões: 12 nomes repetidos retirados no arranque (4303 -> 4291); pesquisa aceita feminino.
-- IRS Jovem: mantido o teto 30 546,45 (IAS 2027). Pedido de 29 542,15 (IAS 2026) por decidir.
+- Porto, Lisboa, Oeiras: NUTS II 2024 x racio concelho/area metropolitana 2021 (INE, via DNOTICIAS): aproximacao, rever com QP 2024 por concelho.
+- IRS Jovem: decidido 30 546,45 (IAS 2027).
