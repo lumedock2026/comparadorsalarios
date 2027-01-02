@@ -16,3 +16,10 @@
 - Profissões: 12 nomes repetidos retirados no arranque (4303 -> 4291); pesquisa aceita feminino.
 - Porto, Lisboa, Oeiras: NUTS II 2024 x racio concelho/area metropolitana 2021 (INE, via DNOTICIAS): aproximacao, rever com QP 2024 por concelho.
 - IRS Jovem: decidido 30 546,45 (IAS 2027).
+## Ronda 1 (2027-01-01): Brasil 6/6
+- IBGE Censo 2022, SIDRA 10299, rendimento nominal MEDIANO mensal, força de trabalho ocupada, por município; x12 (sem 13.º), EUR/BRL média 2022 do BCE 5,4399. Preços de 2022, sem atualização. N/D: 78 -> 72.
+## Plano de rondas (até 2027-01-05), por esta ordem
+- R2 (02/01): Austrália 6, Alemanha 5, França 4, Reino Unido 3, Nova Zelândia 3.
+- R3 (03/01): Nórdicos, Japão 4, Países Baixos, Emirados, Colômbia, Coreia e países com 1.
+- R4 (04/01): rendas/custo/PPC/9 fatores; ranking QV.
+- R5 (05/01): fotos, Taipé nan%, tiles, Pill Glide desktop, mobile 390px, favicon no Google.
