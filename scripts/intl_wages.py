@@ -38,8 +38,28 @@ def ca():
             if P.get(reg) in best:
                 y,w=best[P[reg]];out[c['id']]={'anual':round(w*52/rate),'area':P[reg],'ano':y,'fonte':'Statistics Canada 14-10-0064','moeda':'CAD','fx':round(rate,4),'orig':round(w*52)}
 d_reg={'ca-toronto':'Ontário','ca-ottawa':'Ontário','ca-waterloo':'Ontário','ca-hamilton':'Ontário','ca-london':'Ontário','ca-vancouver':'Colúmbia Britânica','ca-victoria':'Colúmbia Britânica','ca-montreal':'Quebeque','ca-quebec':'Quebeque','ca-calgary':'Alberta','ca-edmonton':'Alberta','ca-winnipeg':'Manitoba','ca-halifax':'Nova Escócia','ca-saskatoon':'Saskatchewan'}
+def br():
+    rate,ano=float(list(csv.DictReader(io.StringIO(get('https://data-api.ecb.europa.eu/service/data/EXR/A.BRL.EUR.SP00.A?startPeriod=2022&endPeriod=2022&format=csvdata').decode())))[0]['OBS_VALUE']),2022
+    MUN={'sa-saopaulo':'3550308','sa-rio':'3304557','sa-florianopolis':'4205407','sa-curitiba':'4106902','sa-brasilia':'5300108','sa-belohorizonte':'3106200'}
+    J=json.loads(get('https://apisidra.ibge.gov.br/values/t/10299/n6/'+','.join(MUN.values())+'/v/all/p/all'))
+    nomes=sorted({n(' | '.join(str(r[k]) for k in r if k.startswith('D') and k.endswith('N') and k not in('D1N',))) for r in J[1:]})
+    diag['BR_variaveis']=nomes[:12]
+    for city,code in MUN.items():
+        best=None
+        for r in J[1:]:
+            lab={k:n(str(v)) for k,v in r.items() if k.startswith('D') and k.endswith('N')}
+            txt=' '.join(lab.values())
+            if code not in [str(v) for v in r.values()] or 'median' not in txt or 'trabalho' not in txt:continue
+            if any(w in txt for w in ('homens','mulheres')):continue
+            try:v=float(r['V'])
+            except ValueError:continue
+            score=('total' in txt)+('ocupad' in txt)-('desocupad' in txt)*5-('fora da forca' in txt)*5
+            if 300<v<30000 and (not best or score>best[0]):best=(score,v,txt)
+        if best:
+            diag['BR_serie']=best[2][:300]
+            out[city]={'anual':round(best[1]*12/rate),'area':'município','ano':ano,'fonte':'IBGE, Censo 2022, SIDRA 10299 (rendimento mediano do trabalho)','moeda':'BRL','fx':round(rate,4),'orig':round(best[1]*12),'conceito':'mensal × 12, sem 13.º, preços de 2022','cidade':1}
 diag={}
-for name,f in(('ES',es),('CA',ca)):
+for name,f in(('ES',es),('CA',ca),('BR',br)):
     try:f();print(name,'ok')
     except Exception as e:diag[name]=f'{type(e).__name__} {e}'[:200];print(name,'falhou:',diag[name])
 d['stats']=out;d['stats_diag']=diag;json.dump(d,open('data.json','w',encoding='utf-8'),ensure_ascii=False);print('stats',len(out),sum(k.startswith('es-') for k in out),sum(k.startswith('ca-') for k in out))
