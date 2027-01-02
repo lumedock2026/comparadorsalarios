@@ -23,3 +23,6 @@
 - R3 (03/01): Nórdicos, Japão 4, Países Baixos, Emirados, Colômbia, Coreia e países com 1.
 - R4 (04/01): rendas/custo/PPC/9 fatores; ranking QV.
 - R5 (05/01): fotos, Taipé nan%, tiles, Pill Glide desktop, mobile 390px, favicon no Google.
+## Ronda 2 (parcial)
+- Reino Unido: 12 cidades com ONS ASHE 2026 (Nomis NM_99_1, mediana anual, tempo completo, local de trabalho; Londres = região). Belfast fora (Irlanda do Norte). N/D: 72 -> 69.
+- Em falta na ronda 2: Austrália 6, Alemanha 5, França 4, Nova Zelândia 3 (sem fonte integrada).
