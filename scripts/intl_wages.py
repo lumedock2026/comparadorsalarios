@@ -48,10 +48,10 @@ def br():
     var=next(v['id'] for v in M['variaveis'] if 'mediano' in n(v['nome']))
     path=''
     for cid,nome,cats in cls:
-        occ=[k for k,t in cats if t in('ocupada','ocupadas')]
+        occ=[k for k,t in cats if t.endswith('- ocupada')]
         tot=[k for k,t in cats if t=='total']
         path+=f'/c{cid}/{(occ or tot)[0]}'
-    assert any(t in('ocupada','ocupadas') for _,_,cats in cls for _,t in cats),'sem categoria ocupada'
+    assert any(t.endswith('- ocupada') for _,_,cats in cls for _,t in cats),'sem categoria ocupada'
     J=json.loads(get(f'https://apisidra.ibge.gov.br/values/t/10299/n6/{",".join(MUN.values())}/v/{var}/p/all{path}'))
     for city,code in MUN.items():
         for r in J[1:]:
