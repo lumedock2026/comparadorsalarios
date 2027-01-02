@@ -41,23 +41,24 @@ d_reg={'ca-toronto':'Ontário','ca-ottawa':'Ontário','ca-waterloo':'Ontário','
 def br():
     rate,ano=float(list(csv.DictReader(io.StringIO(get('https://data-api.ecb.europa.eu/service/data/EXR/A.BRL.EUR.SP00.A?startPeriod=2022&endPeriod=2022&format=csvdata').decode())))[0]['OBS_VALUE']),2022
     MUN={'sa-saopaulo':'3550308','sa-rio':'3304557','sa-florianopolis':'4205407','sa-curitiba':'4106902','sa-brasilia':'5300108','sa-belohorizonte':'3106200'}
-    J=json.loads(get('https://apisidra.ibge.gov.br/values/t/10299/n6/'+','.join(MUN.values())+'/v/all/p/all'))
-    nomes=sorted({n(' | '.join(str(r[k]) for k in r if k.startswith('D') and k.endswith('N') and k not in('D1N',))) for r in J[1:]})
-    diag['BR_variaveis']=nomes[:12]
+    M=json.loads(get('https://servicodados.ibge.gov.br/api/v3/agregados/10299/metadados'))
+    diag['BR_titulo']=M.get('nome','')[:300]
+    cls=[(c['id'],n(c['nome']),[(k['id'],n(k['nome'])) for k in c['categorias']]) for c in M['classificacoes']]
+    diag['BR_classes']=[(c[1],[k[1] for k in c[2]][:5]) for c in cls]
+    var=next(v['id'] for v in M['variaveis'] if 'mediano' in n(v['nome']))
+    path=''
+    for cid,nome,cats in cls:
+        occ=[k for k,t in cats if t in('ocupada','ocupadas')]
+        tot=[k for k,t in cats if t=='total']
+        path+=f'/c{cid}/{(occ or tot)[0]}'
+    assert any(t in('ocupada','ocupadas') for _,_,cats in cls for _,t in cats),'sem categoria ocupada'
+    J=json.loads(get(f'https://apisidra.ibge.gov.br/values/t/10299/n6/{",".join(MUN.values())}/v/{var}/p/all{path}'))
     for city,code in MUN.items():
-        best=None
         for r in J[1:]:
-            lab={k:n(str(v)) for k,v in r.items() if k.startswith('D') and k.endswith('N')}
-            txt=' '.join(lab.values())
-            if code not in [str(v) for v in r.values()] or 'median' not in txt or 'trabalho' not in txt:continue
-            if any(w in txt for w in ('homens','mulheres')):continue
-            try:v=float(r['V'])
-            except ValueError:continue
-            score=('total' in txt)+('ocupad' in txt)-('desocupad' in txt)*5-('fora da forca' in txt)*5
-            if 300<v<30000 and (not best or score>best[0]):best=(score,v,txt)
-        if best:
-            diag['BR_serie']=best[2][:300]
-            out[city]={'anual':round(best[1]*12/rate),'area':'município','ano':ano,'fonte':'IBGE, Censo 2022, SIDRA 10299 (rendimento mediano do trabalho)','moeda':'BRL','fx':round(rate,4),'orig':round(best[1]*12),'conceito':'mensal × 12, sem 13.º, preços de 2022','cidade':1}
+            if code in [str(v) for v in r.values()]:
+                try:v=float(r['V'])
+                except ValueError:continue
+                out[city]={'anual':round(v*12/rate),'area':'município','ano':ano,'fonte':'IBGE, Censo 2022, SIDRA 10299, rendimento nominal mediano das pessoas ocupadas','moeda':'BRL','fx':round(rate,4),'orig':round(v*12),'conceito':'mensal × 12, sem 13.º, preços de 2022','cidade':1}
 diag={}
 for name,f in(('ES',es),('CA',ca),('BR',br)):
     try:f();print(name,'ok')
