@@ -59,8 +59,27 @@ def br():
                 try:v=float(r['V'])
                 except ValueError:continue
                 out[city]={'anual':round(v*12/rate),'area':'município','ano':ano,'fonte':'IBGE, Censo 2022, SIDRA 10299, rendimento nominal mediano das pessoas ocupadas','moeda':'BRL','fx':round(rate,4),'orig':round(v*12),'conceito':'mensal × 12, sem 13.º, preços de 2022','cidade':1}
+def uk():
+    rate,ano=fx('GBP')
+    rows=[]
+    for geo in ('TYPE423','TYPE480','TYPE464'):
+        try:
+            t=get(f'https://www.nomisweb.co.uk/api/v01/dataset/NM_99_1.data.csv?geography={geo}&date=latest&sex=8&item=2&pay=7&measures=20100&select=date_name,geography_name,obs_value').decode('utf-8-sig')
+            rows+=list(csv.DictReader(io.StringIO(t)))
+        except Exception as e:diag['UK_'+geo]=f'{type(e).__name__} {e}'[:150]
+    diag['UK_linhas']=len(rows)
+    miss=[]
+    for c in cities:
+        if c['country']!='Reino Unido':continue
+        w=n(c['wiki'].split(',')[0].replace('_',' '))
+        names={w,'city of '+w,w+' city',w+', city of',w+' upon tyne'}
+        hit=[r for r in rows if n(r['GEOGRAPHY_NAME']) in names and r['OBS_VALUE']]
+        if not hit:miss.append(c['id']);continue
+        r=hit[0];v=float(r['OBS_VALUE'])
+        out[c['id']]={'anual':round(v/rate),'area':r['GEOGRAPHY_NAME'],'ano':r['DATE_NAME'],'fonte':'ONS ASHE (Nomis NM_99_1), mediana anual bruta, local de trabalho','moeda':'GBP','fx':round(rate,4),'orig':round(v),'conceito':'tempo completo','cidade':1}
+    diag['UK_sem']=miss
 diag={}
-for name,f in(('ES',es),('CA',ca),('BR',br)):
+for name,f in(('ES',es),('CA',ca),('BR',br),('UK',uk)):
     try:f();print(name,'ok')
     except Exception as e:diag[name]=f'{type(e).__name__} {e}'[:200];print(name,'falhou:',diag[name])
 d['stats']=out;d['stats_diag']=diag;json.dump(d,open('data.json','w',encoding='utf-8'),ensure_ascii=False);print('stats',len(out),sum(k.startswith('es-') for k in out),sum(k.startswith('ca-') for k in out))
