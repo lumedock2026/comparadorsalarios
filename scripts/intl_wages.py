@@ -75,7 +75,7 @@ def uk():
         names={w,'city of '+w,w+' city',w+', city of',w+' upon tyne'}
         hit=[r for r in rows if n(r['GEOGRAPHY_NAME']) in names and r['OBS_VALUE']]
         if not hit:miss.append(c['id']);continue
-        r=hit[0];v=float(r['OBS_VALUE'])
+        r=sorted(hit,key=lambda x:n(x['GEOGRAPHY_NAME'])!=w)[0];v=float(r['OBS_VALUE'])
         out[c['id']]={'anual':round(v/rate),'area':r['GEOGRAPHY_NAME'],'ano':r['DATE_NAME'],'fonte':'ONS ASHE (Nomis NM_99_1), mediana anual bruta, local de trabalho','moeda':'GBP','fx':round(rate,4),'orig':round(v),'conceito':'tempo completo','cidade':1}
     diag['UK_sem']=miss
 diag={}
